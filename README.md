@@ -7,7 +7,7 @@ collection qui accepte aussi des recettes ajoutées à la main.
 
 | | Rôle |
 |---|---|
-| `script.js` | Userscript (Tampermonkey) : intercepte les recettes sur hellofresh.fr, appelle l'API interne, exporte un zip `recette.md` + images par recette. |
+| `hellofresh_menu_extract/script.js` | Userscript (Tampermonkey) : intercepte les recettes sur hellofresh.fr, appelle l'API interne, exporte un zip `recette.md` + images par recette. |
 | `serveur/` | Serveur Flask local : lit `recettes/`, normalise, expose une API JSON + les images + le viewer. |
 | `viewer/` | Page web (servie par le serveur sur `/`) : grille, recherche, filtres tags / cuisine, modale par recette. Vanilla JS + `marked`. |
 

@@ -4,12 +4,20 @@
 
 Scraper les recettes HelloFresh et les rendre consultables hors-ligne, dans une collection qui accepte aussi des recettes ajoutées à la main :
 
-1. **`script.js`** — Userscript (Tampermonkey/Greasemonkey) qui s'exécute sur hellofresh.fr, intercepte les IDs de recettes via les réponses fetch du site, récupère le détail de chaque recette via l'API interne HelloFresh, puis exporte un zip contenant pour chaque recette un dossier avec un `recette.md` (frontmatter YAML + instructions) et les images (image principale, une image par étape, une vignette détourée par ingrédient). Les vignettes d'ingrédients sont téléchargées en *best effort* : un échec réseau est loggué (`console.warn`) sans faire échouer la recette. Format décrit dans **[Format des recettes : dossier `recettes/`](#format-des-recettes--dossier-recettes)** ci-dessous.
+1. **`hellofresh_menu_extract/script.js`** — Userscript (Tampermonkey/Greasemonkey) qui s'exécute sur hellofresh.fr, intercepte les IDs de recettes via les réponses fetch du site, récupère le détail de chaque recette via l'API interne HelloFresh, puis exporte un zip contenant pour chaque recette un dossier avec un `recette.md` (frontmatter YAML + instructions) et les images (image principale, une image par étape, une vignette détourée par ingrédient). Les vignettes d'ingrédients sont téléchargées en *best effort* : un échec réseau est loggué (`console.warn`) sans faire échouer la recette. Format décrit dans **[Format des recettes : dossier `recettes/`](#format-des-recettes--dossier-recettes)** ci-dessous.
 2. **Serveur Python** (`serveur/app.py`) — Petit serveur Flask local qui découvre les dossiers `recettes/`, parse le frontmatter avec `python-frontmatter` (PyYAML), normalise, et expose une API JSON + les images + le viewer. Détail dans **[Serveur (`serveur/`)](#serveur-serveur)** ci-dessous.
 3. **Viewer** (`viewer/` : `index.html`, `style.css`, `app.js`) — Page servie par le serveur : grille de cartes, recherche (titre / sous-titre / ingrédients / tag / cuisine), filtres tags (ET) et cuisine (OU), slider durée max, filtre **« légumes de saison »** (mois de référence + seuil % ; les recettes sans légume identifié tombent dans une section « Hors catégorie »), modale par recette (méta, ingrédients, allergènes, instructions rendues avec `marked`). Consomme uniquement l'API JSON, ne parse aucun `.md`. Vanilla JS, seule dépendance `marked` via CDN.
 4. **Front Raspberry Pi** *(objectif long terme)* — Front-end **séparé** de `viewer/` (dossier `rpi/`, à créer) pour un Raspberry Pi avec écran tactile, enceinte et micro : consultation des recettes au doigt ou à la voix, puis guidage pas à pas en synthèse vocale (« étape suivante », « répète », « répète la partie sur l'oignon », « combien de carotte ? »). Pipeline **100 % local et sans LLM** (briques légères : wake word, reconnaissance vocale à vocabulaire contraint, intentions, synthèse vocale). C'est la raison de garder les instructions en **Markdown lisible** plutôt qu'en structure rigide : bon pour la synthèse vocale, et les titres d'étapes `###` servent de points d'arrêt naturels. Détail dans **[Front Raspberry Pi](#front-raspberry-pi)** ci-dessous.
 
 **Principe de conception** : la collection doit accepter des recettes qui ne viennent pas de HelloFresh (saisies à la main, souvent sans images, sans `cuisine`, sans `tags`, sans `allergenes`, sans valeurs nutritionnelles). Seul `titre` est réellement obligatoire ; tout champ absent = information inconnue, la recette reste valide et affichable.
+
+## Organisation du dépôt
+
+Le projet héberge plusieurs scripts d'extraction HelloFresh distincts (menu, et d'autres à venir — historique de commandes, etc.), en plus de l'infra partagée qui les consomme. Convention : **un sous-dossier complet par script** (le script + ses fixtures/état propres), et à la racine uniquement ce qui est partagé entre scripts ou consommé par eux :
+
+- `hellofresh_menu_extract/` — `script.js` (extraction des recettes du menu) et ses fixtures (`menu.json`, `receipe_request.js`, `receipe_response.json`, `exported_receipes.json`).
+- `hellofresh_past_deliveries/` — fixtures (`past_deliveries_fetch_request.txt`, `past_deliveries_response.json`) capturées pour un futur script distinct (historique de commandes / notes), pas encore écrit.
+- Racine — infra partagée : `serveur/` (API + normalisation), `viewer/` (front desktop), `recettes/` (collection, non versionnée), `export_recettes.py` + `dist/` (sauvegarde zip de `recettes/`, indépendante de la source des recettes), `.venv/` (venv de `serveur/`).
 
 ## Règle de fonctionnement avec Claude
 
@@ -19,10 +27,10 @@ Pour autoriser une modification, dire à Claude d'**"appliquer"** ou d'**"edit"*
 
 ## Notes techniques
 
-- `script.js` dépend de JSZip (chargé via `@require` CDN) et des API `GM_*` (Tampermonkey/Violentmonkey).
+- `hellofresh_menu_extract/script.js` dépend de JSZip (chargé via `@require` CDN) et des API `GM_*` (Tampermonkey/Violentmonkey).
 - L'appel à l'API détail recette (`/gw/recipes/recipes/{id}`) nécessite un token Bearer valide (~30 min de durée de vie), à renseigner dans `ACCESS_TOKEN` en haut du fichier (jetable, ne pas commiter de vrai token).
 - Les images sont reconstruites via `media.hellofresh.com` (préfixe `recipes` pour l'image principale, `hellofresh_s3` pour les étapes **et les vignettes d'ingrédients** — chemin `/ingredient/<id>-<hash>.png`) plutôt que via les URLs Cloudfront renvoyées par l'API, qui étaient peu fiables (502). Les vignettes d'ingrédients sont tirées en largeur 200 (`LARGEUR_IMAGE_INGREDIENT`) ; ce préfixe pour les ingrédients n'a pas été validé aussi longuement que pour hero/étapes — si l'export loggue beaucoup de `Vignette ingrédient ignorée`, c'est le premier suspect.
-- **Cuisines** : le champ `cuisine` du frontmatter contient un ou plusieurs slugs anglais séparés par `, ` (ex. `cuisine: mexican, italian`). `construireCuisines()` (dans `script.js`) fusionne deux sources et déduplique via un `Set` :
+- **Cuisines** : le champ `cuisine` du frontmatter contient un ou plusieurs slugs anglais séparés par `, ` (ex. `cuisine: mexican, italian`). `construireCuisines()` (dans `hellofresh_menu_extract/script.js`) fusionne deux sources et déduplique via un `Set` :
   - réponse *menu* (`recipe.cuisines[]`, capturée dans `recettesInterceptees` dès l'interception) — forme `{ name, type }`, `{ name }` ou parfois `{ name, type }` avec `type` = copie du nom anglais ;
   - réponse *détail* (`cuisines[]`) — forme `{ id, type, name, slug, iconLink }`.
   - **Aucune valeur n'est un slug fiable telle quelle** : le `type` du menu est tantôt un vrai slug (`mexican`), tantôt le nom anglais capitalisé (`Moroccan`), tantôt absent (`American`, `Middle Eastern`). Tout passe donc par `slugify()`. Valeur retenue par entrée : `slug` (détail) > `type` > `name`.
@@ -80,22 +88,22 @@ Filtre « légumes de saison » du viewer. Le serveur fournit la matière, le vi
 ### Ouvert / à décider
 
 - `GET /api/recettes/<slug>/etapes` (corps découpé en `[{ numero, titre, image, instructions }]`) : à faire quand le front Raspberry Pi démarre.
-- **Mise à l'échelle des quantités** : `qte`/`unite` émis par `script.js`, parseur de repli côté serveur, exposition `qte`/`unite`/`echelonnable`. Conçu, pas commencé — voir la section dédiée.
+- **Mise à l'échelle des quantités** : `qte`/`unite` émis par `hellofresh_menu_extract/script.js`, parseur de repli côté serveur, exposition `qte`/`unite`/`echelonnable`. Conçu, pas commencé — voir la section dédiée.
 - `legumes.json` à relire contre une source officielle (fenêtres établies de mémoire). Points déjà identifiés comme fragiles : patate douce (souvent importée), poireau/épinards (fenêtres larges), « Salade » classée `toute-annee`, petits pois / edamame / maïs classés `ignore` (livrés surgelés/conserve → dispo toute l'année plutôt que « de saison »).
 
 ## Format des recettes : dossier `recettes/`
 
-Le dossier `recettes/` contient **toutes** les recettes : celles exportées par `script.js` **et** des recettes ajoutées à la main. Le serveur Python lit ce format ; le viewer ne lit que le JSON du serveur.
+Le dossier `recettes/` contient **toutes** les recettes : celles exportées par `hellofresh_menu_extract/script.js` **et** des recettes ajoutées à la main. Le serveur Python lit ce format ; le viewer ne lit que le JSON du serveur.
 
 ### Parser : une vraie lib, pas un parser maison
 
 Le frontmatter est du **YAML standard**, lu **uniquement par le serveur Python** avec `python-frontmatter` + `PyYAML`. Le viewer ne parse rien : il consomme le JSON déjà normalisé du serveur. (Si un jour le viewer devait lire des `.md` en direct — hébergement statique sans serveur —, utiliser `gray-matter` / `js-yaml`, jamais un parser « ligne par ligne ».)
 
-Pourquoi une vraie lib : une recette tapée à la main utilisera du YAML parfaitement valide que le scraper ne produit pas (listes inline `[a, b]`, chaînes multi-lignes, guillemets optionnels, objets sur plusieurs lignes, ordre des clés libre) ; un parser naïf casserait dessus. Avec `PyYAML`, le format produit par `script.js` reste valide **et** les recettes manuelles sont tolérées.
+Pourquoi une vraie lib : une recette tapée à la main utilisera du YAML parfaitement valide que le scraper ne produit pas (listes inline `[a, b]`, chaînes multi-lignes, guillemets optionnels, objets sur plusieurs lignes, ordre des clés libre) ; un parser naïf casserait dessus. Avec `PyYAML`, le format produit par `hellofresh_menu_extract/script.js` reste valide **et** les recettes manuelles sont tolérées.
 
 ### Arborescence
 
-Une recette = un dossier sous `recettes/`, nommé par un slug (minuscules, tirets, sans accents). `script.js` préfixe ce slug par l'`id` de recette HelloFresh (`<id>-<slug>`) : plusieurs variantes d'une même recette (un ingrédient qui change selon les préférences) sont publiées sous un nom identique et produiraient sinon le même slug — donc une collision de dossier dans le zip. Une recette manuelle peut se contenter d'un slug nu.
+Une recette = un dossier sous `recettes/`, nommé par un slug (minuscules, tirets, sans accents). `hellofresh_menu_extract/script.js` préfixe ce slug par l'`id` de recette HelloFresh (`<id>-<slug>`) : plusieurs variantes d'une même recette (un ingrédient qui change selon les préférences) sont publiées sous un nom identique et produiraient sinon le même slug — donc une collision de dossier dans le zip. Une recette manuelle peut se contenter d'un slug nu.
 
 ```
 recettes/
@@ -120,7 +128,7 @@ Seul **`titre`** est obligatoire. Tout le reste est optionnel : champ absent = i
 | Champ | Oblig. | Type | Notes |
 |---|:---:|---|---|
 | `titre` | ✅ | texte | |
-| `source` | — | `hellofresh` \| `manuel` | défaut `manuel` ; `script.js` le met à `hellofresh` |
+| `source` | — | `hellofresh` \| `manuel` | défaut `manuel` ; `hellofresh_menu_extract/script.js` le met à `hellofresh` |
 | `id` | — | texte | défaut = nom du dossier |
 | `sous_titre` | — | texte | |
 | `portions` | — | nombre | base pour la mise à l'échelle des quantités |
@@ -134,7 +142,7 @@ Seul **`titre`** est obligatoire. Tout le reste est optionnel : champ absent = i
 | `allergenes` | — | liste de slugs | ex. `gluten`, `egg`, `milk` |
 | `ingredients` | — | liste `{ nom, quantite, type?, image?, qte?, unite? }` | `quantite` = chaîne libre : « 500 g », « 1 sachet(s) », « selon le goût » ; `qte` (nombre) + `unite` (chaîne brute de l'API) = quantité structurée optionnelle pour la mise à l'échelle, voir **[Mise à l'échelle des quantités](#mise-à-léchelle-des-quantités)** ; `type` = slug anglais HelloFresh (`bell-pepper`), clé stable inter-recettes, absent si l'API ne le donne pas et sur les recettes manuelles ; `image` = chemin relatif `images/ingredient-<slug>.png`, absent si pas de visuel |
 
-### Mise en forme produite par `script.js` (recettes HelloFresh)
+### Mise en forme produite par `hellofresh_menu_extract/script.js` (recettes HelloFresh)
 
 Le scraper émet une sortie régulière — mais le parser **ne doit pas en dépendre**, il lit du YAML :
 
@@ -142,7 +150,7 @@ Le scraper émet une sortie régulière — mais le parser **ne doit pas en dép
 - `cuisine` : slugs anglais séparés par `, ` (jamais une liste YAML) ;
 - `tags` / `ingredients` : objets inline sur une ligne (`- { nom: "…", type: … }` pour les tags ; `- { nom: "…", quantite: "…", type: …, image: images/ingredient-….png }` pour les ingrédients, les clés `type` et `image` étant omises quand l'API ne fournit pas la donnée) ;
 - `allergenes` : un slug par ligne ;
-- listes vides : `script.js` écrit `tags: []` sur une seule ligne (helper `blocListe`). L'ancien sentinelle `  - []` se parsait comme « liste contenant une liste vide » avec un vrai parser YAML — ne pas le réintroduire.
+- listes vides : `hellofresh_menu_extract/script.js` écrit `tags: []` sur une seule ligne (helper `blocListe`). L'ancien sentinelle `  - []` se parsait comme « liste contenant une liste vide » avec un vrai parser YAML — ne pas le réintroduire.
 
 ### Recette manuelle — minimum viable
 
@@ -194,7 +202,7 @@ Recalculer les quantités d'une recette pour un autre nombre de portions, ou pou
 
 ### La donnée structurée existe déjà à la source
 
-L'API HelloFresh (`yields[].ingredients[]` dans `receipe_response.json`) fournit `amount` (nombre) et `unit` (chaîne) **séparés**, par ingrédient et par nombre de portions. `script.js` les aplatit aujourd'hui dans la seule chaîne `quantite` (`` `${ing.amount} ${ing.unit}` ``, [script.js](script.js) `construireFrontmatter`). Il suffit de les émettre **aussi**, en clés optionnelles :
+L'API HelloFresh (`yields[].ingredients[]` dans `hellofresh_menu_extract/receipe_response.json`) fournit `amount` (nombre) et `unit` (chaîne) **séparés**, par ingrédient et par nombre de portions. `hellofresh_menu_extract/script.js` les aplatit aujourd'hui dans la seule chaîne `quantite` (`` `${ing.amount} ${ing.unit}` ``, [script.js](hellofresh_menu_extract/script.js) `construireFrontmatter`). Il suffit de les émettre **aussi**, en clés optionnelles :
 
 `- { nom: "Blanc de poulet", quantite: "250 g", qte: 250, unite: "g", type: chicken-breast-diced, image: ... }`
 
@@ -227,7 +235,7 @@ Comme le score de saison, ça bouge avec un contrôle UI sans re-appel serveur.
 
 ### Ordre de mise en œuvre
 
-1. `script.js` : émettre `qte`/`unite` depuis `ing.amount` / `ing.unit`.
+1. `hellofresh_menu_extract/script.js` : émettre `qte`/`unite` depuis `ing.amount` / `ing.unit`.
 2. Serveur : utiliser ces champs s'ils sont là, sinon parseur regex ; exposer `qte`/`unite`/`echelonnable`.
 3. Viewer : curseur portions (immédiat), puis mode ingrédient limitant.
 
@@ -255,8 +263,10 @@ Front-end **distinct** de `viewer/` (dossier `rpi/`, à créer). Le viewer web r
 
 ## Fichiers d'exemple (fixtures API HelloFresh)
 
-Ces fichiers ne sont pas exécutés ; ce sont des captures servant de référence pour connaître la forme exacte des réponses de l'API HelloFresh et adapter le code de scraping/parsing en conséquence.
+Ces fichiers ne sont pas exécutés ; ce sont des captures servant de référence pour connaître la forme exacte des réponses de l'API HelloFresh et adapter le code de scraping/parsing en conséquence. Ceux liés au menu vivent avec `script.js` dans `hellofresh_menu_extract/`.
 
-- **`menu.json`** — Exemple de réponse interceptée par `unsafeWindow.fetch` dans `script.js` (la requête "menu" identifiée par la présence d'un champ `meals[]`). Contient `id`, `week`, et `meals[]` où chaque meal a un `recipe` avec `id`, `name`, `headline`, `image`, `websiteURL`, `tags`, `nutrition`, `cuisines`, etc. C'est cette réponse qui alimente `recettesInterceptees` (id + nom + semaine + `cuisines`) avant l'appel détail. `recipe.cuisines[]` : au plus une entrée par recette dans l'échantillon, forme `{ name: "Mexicaine", type: "mexican" }` (nom FR localisé + slug) ou parfois `{ name: "American" }` seul (nom anglais, sans `type`).
-- **`receipe_request.js`** — Exemple de requête `fetch` construite manuellement (format DevTools "Copy as fetch") vers `/gw/recipes/recipes/{id}?country=FR&locale=fr-FR`, avec les headers nécessaires (notamment `authorization: Bearer ...` et `x-requested-by: shopping-experience-web`). Sert de référence pour `fetchDetailRecette()` dans `script.js`.
-- **`receipe_response.json`** — Exemple de réponse détail recette renvoyée par l'endpoint ci-dessus. Contient la structure complète utilisée par `construireFrontmatter()` / `construireCorps()` dans `script.js` : `ingredients[]` (chaque entrée a un `slug` propre + `imagePath` = vignette détourée `/ingredient/<id>-<hash>.png`), `yields[]` (quantités par nombre de portions), `steps[]` (instructions + `images[]` avec `path`/`caption`), `nutrition[]`, `tags[]`, `allergens[]`, `utensils[]`, `totalTime`/`prepTime` (format ISO 8601 `PTxxHxxM`), `cuisines[]` (forme `{ id, type, name, slug, iconLink }` — `slug` propre mais `name` souvent non localisé, ex. « Moroccan »), etc.
+- **`hellofresh_menu_extract/menu.json`** — Exemple de réponse interceptée par `unsafeWindow.fetch` dans `hellofresh_menu_extract/script.js` (la requête "menu" identifiée par la présence d'un champ `meals[]`). Contient `id`, `week`, et `meals[]` où chaque meal a un `recipe` avec `id`, `name`, `headline`, `image`, `websiteURL`, `tags`, `nutrition`, `cuisines`, etc. C'est cette réponse qui alimente `recettesInterceptees` (id + nom + semaine + `cuisines`) avant l'appel détail. `recipe.cuisines[]` : au plus une entrée par recette dans l'échantillon, forme `{ name: "Mexicaine", type: "mexican" }` (nom FR localisé + slug) ou parfois `{ name: "American" }` seul (nom anglais, sans `type`).
+- **`hellofresh_menu_extract/receipe_request.js`** — Exemple de requête `fetch` construite manuellement (format DevTools "Copy as fetch") vers `/gw/recipes/recipes/{id}?country=FR&locale=fr-FR`, avec les headers nécessaires (notamment `authorization: Bearer ...` et `x-requested-by: shopping-experience-web`). Sert de référence pour `fetchDetailRecette()` dans `hellofresh_menu_extract/script.js`.
+- **`hellofresh_menu_extract/receipe_response.json`** — Exemple de réponse détail recette renvoyée par l'endpoint ci-dessus. Contient la structure complète utilisée par `construireFrontmatter()` / `construireCorps()` dans `hellofresh_menu_extract/script.js` : `ingredients[]` (chaque entrée a un `slug` propre + `imagePath` = vignette détourée `/ingredient/<id>-<hash>.png`), `yields[]` (quantités par nombre de portions), `steps[]` (instructions + `images[]` avec `path`/`caption`), `nutrition[]`, `tags[]`, `allergens[]`, `utensils[]`, `totalTime`/`prepTime` (format ISO 8601 `PTxxHxxM`), `cuisines[]` (forme `{ id, type, name, slug, iconLink }` — `slug` propre mais `name` souvent non localisé, ex. « Moroccan »), etc.
+- **`exported_receipes.json`** (`hellofresh_menu_extract/`) — Dump manuel du registre de dédup `GM_setValue`/`GM_getValue` (`hf_recettes_exportees`) tenu par `script.js` : `{ [id]: "hh:mm-jj/mm/aaaa" }`, une entrée par recette déjà exportée. N'est pas lu par le script (le storage Tampermonkey fait foi) ; sert de trace/sauvegarde de ce registre.
+- **`hellofresh_past_deliveries/past_deliveries_fetch_request.txt`**, **`hellofresh_past_deliveries/past_deliveries_response.json`** — Captures de l'endpoint `/gw/my-deliveries/past-deliveries` (historique de commandes + notes), en vue d'un prochain script HelloFresh distinct (pas encore écrit). Le token `authorization` dans le `.txt` est redacté (`Bearer <redacted>`) — c'était un token expiré capturé par erreur ; à remplacer par un token frais (jetable, ne pas committer de vrai token) si ce fichier ressert de référence pour une requête.

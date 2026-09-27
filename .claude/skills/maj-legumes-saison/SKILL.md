@@ -87,7 +87,7 @@ en a.
 
 ## Notes
 
-- **Keyer sur le slug `type` dès qu'il est là.** Le scraper (`script.js`) écrit
+- **Keyer sur le slug `type` dès qu'il est là.** Le scraper (`hellofresh_menu_extract/script.js`) écrit
   un `type:` (slug anglais HelloFresh) sur chaque ingrédient. `saison._resoudre()`
   matche sur `type` en priorité, puis sur `nom`. L'audit affiche le `type` quand
   il le connaît : une entrée keyée `"bell-pepper"` couvre « Poivron »,
