@@ -1,0 +1,106 @@
+{
+    "id": "6ab91889c15284c3597e5340",
+    "business_division": {
+        "region_code": "FR",
+        "brand": "BRAND_HELLOFRESH"
+    },
+    "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+    "owner_type": "user",
+    "url": "https://www.facebook.com/reel/1558013755125596",
+    "title": "Salade de Smashed Potatoes",
+    "thumbnail_url": "https://scontent-iad3-1.xx.fbcdn.net/v/t15.5256-10/664452797_1348000127347261_1886960719102759770_n.jpg?stp=c0.277.1080.1080a_dst-jpg_tt6&cstp=mx1080x1080&ctp=s851x315&_nc_cat=104&ccb=1-7&_nc_sid=f6dce5&_nc_ohc=N3S3A18k-P0Q7kNvwHcTkD5&_nc_oc=AdrryF320I7-lD4qSke1Dbn9UDw_ivN3pfMwvV5E0hyF6TCDjtmm5BLr_HQE_UCdMVM&_nc_zt=23&_nc_ht=scontent-iad3-1.xx&_nc_gid=uPB87vqcH_0rxUk9rsv3Ow&_nc_ss=70180&oh=00_AQKJyjjl8X02nf0-cn_XY6BxZ38--jWUlr8ip-fui1z5Tg&oe=6ABF01DF",
+    "ingredients": [
+        {
+            "name": "de petites pommes de terre",
+            "quantity": "500",
+            "unit": "g"
+        },
+        {
+            "name": "Huile d’olive",
+            "quantity": "",
+            "unit": ""
+        },
+        {
+            "name": "Sel, poivre et paprika fumé",
+            "quantity": "",
+            "unit": ""
+        },
+        {
+            "name": "Beurre fondu",
+            "quantity": "",
+            "unit": ""
+        },
+        {
+            "name": "Yaourt grec ou fromage blanc",
+            "quantity": "200",
+            "unit": "g"
+        },
+        {
+            "name": "càc de mayonnaise",
+            "quantity": "1",
+            "unit": ""
+        },
+        {
+            "name": "càc Moutarde",
+            "quantity": "1",
+            "unit": ""
+        },
+        {
+            "name": "càc Moutarde à l’ancienne",
+            "quantity": "1",
+            "unit": ""
+        },
+        {
+            "name": "Concombre",
+            "quantity": "1/2",
+            "unit": ""
+        },
+        {
+            "name": "Échalote",
+            "quantity": "1",
+            "unit": ""
+        },
+        {
+            "name": "Aneth, ciboulette, persil",
+            "quantity": "",
+            "unit": ""
+        }
+    ],
+    "steps": [
+        {
+            "index": 1,
+            "instructions": "Cuire les petites pommes de terre dans de l’eau salée."
+        },
+        {
+            "index": 2,
+            "instructions": "Écraser les pommes de terre cuites dans un plat allant au four. Badigeonner avec un peu d’huile et assaisonner."
+        },
+        {
+            "index": 3,
+            "instructions": "Enfourner pendant 30 minutes à 200°C."
+        },
+        {
+            "index": 4,
+            "instructions": "Mélanger dans un grand bol : yaourt grec/fromage blanc, mayo, moutarde, concombres, échalotes, herbes, jus de citron, sel et poivre."
+        },
+        {
+            "index": 5,
+            "instructions": "Ajouter les pommes de terre croustillantes refroidies et mélanger le tout."
+        }
+    ],
+    "is_saved": false,
+    "has_recipe_extracted": true,
+    "source_platform": "facebook",
+    "recipe_metadata": {
+        "locale": "fr-FR"
+    },
+    "share_token": "",
+    "improve_metadata": {
+        "has_changes": false,
+        "duration_ms": 4425,
+        "user_prompt": "add missing details",
+        "error": "failed to parse improve response: json: cannot unmarshal string into Go struct field Timer.steps.timers.temperature of type int"
+    },
+    "created_at": "2026-09-27T13:22:18Z",
+    "updated_at": "2026-09-27T13:22:18Z"
+}

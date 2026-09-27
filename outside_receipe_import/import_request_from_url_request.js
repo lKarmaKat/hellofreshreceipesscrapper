@@ -1,0 +1,31 @@
+fetch("https://www.hellofresh.fr/gw/cookbook/v2/external-recipes?country=FR&hf_public_id=ba74852f-eed2-4039-b93f-8ab42dcfff20&locale=fr-FR", {
+  "headers": {
+    "accept": "*/*",
+    "accept-language": "fr-FR,fr;q=0.9,en-US;q=0.8,en;q=0.7",
+    "authorization": "Bearer <redacted>",
+    "cache-control": "no-cache",
+    "content-type": "application/json",
+    "dpr": "1.25",
+    "pragma": "no-cache",
+    "priority": "u=1, i",
+    "sec-ch-ua": "\"Google Chrome\";v=\"153\", \"Not_A Brand\";v=\"8\", \"Chromium\";v=\"153\"",
+    "sec-ch-ua-mobile": "?0",
+    "sec-ch-ua-platform": "\"Windows\"",
+    "sec-fetch-dest": "empty",
+    "sec-fetch-mode": "cors",
+    "sec-fetch-site": "same-origin",
+    "traceparent": "00-c3725847e6782a20dbbb58d578bd0888-71475139258b9a84-01",
+    "viewport-width": "1662",
+    "x-b3-sampled": "1",
+    "x-b3-spanid": "71475139258b9a84",
+    "x-b3-traceid": "c3725847e6782a20dbbb58d578bd0888",
+    "x-import-source": "web_manual_url_entry",
+    "x-request-id": "3c99786f-dc0b-46f5-b19c-fdffa5f5b561",
+    "x-requested-by": "inspire"
+  },
+  "referrer": "https://www.hellofresh.fr/cookbook/import?subscriptionId=3354258",
+  "body": "{\"url\":\"https://www.facebook.com/reel/1558013755125596\"}",
+  "method": "POST",
+  "mode": "cors",
+  "credentials": "include"
+});

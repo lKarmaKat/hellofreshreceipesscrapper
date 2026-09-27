@@ -10,3 +10,8 @@ __pycache__/
 # Le dossier reste présent via .gitkeep pour que le serveur démarre sur un clone neuf.
 /recettes/*
 !/recettes/.gitkeep
+
+# Import de recettes externes (outside_receipe_import/) — token jetable + file d'attente/journal locaux.
+/outside_receipe_import/.env
+/outside_receipe_import/to_import.txt
+/outside_receipe_import/imported.txt

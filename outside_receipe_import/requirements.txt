@@ -1,0 +1,5 @@
+# Import de recettes externes dans le carnet HelloFresh.
+#   requests      : appels HTTP vers l'API interne HelloFresh
+#   python-dotenv : charge HF_BEARER_TOKEN / HF_PUBLIC_ID depuis .env (non commité)
+requests>=2.31,<3
+python-dotenv>=1.0,<2
