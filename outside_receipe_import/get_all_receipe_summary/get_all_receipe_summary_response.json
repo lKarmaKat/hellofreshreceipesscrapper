@@ -1,0 +1,130 @@
+{
+    "data": [
+        {
+            "id": "6ab926c1c15284c3597e55dc",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/watch/?v=529257213575000",
+            "title": "Crispy Rice Salad with Gochujang Mushrooms",
+            "headline": "Crispy Rice Salad with Flavorful Gochujang Mushrooms",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab926c1c15284c3597e55dc/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=1edb2a77c4a2e97d1b9794c4c72ced437e2dded32cd45e362eff16912ccf5265",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:22:58Z",
+            "updated_at": "2026-09-27T14:23:01Z",
+            "total_time": "PT25M",
+            "prep_time": "PT10M",
+            "nutrition": {}
+        },
+        {
+            "id": "6ab926b370fc4ccf78008d5c",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/watch/?v=4017051305181276",
+            "title": "Plat d\u0026#39;Orzo aux Champignons, Brocolis et Lardons",
+            "headline": "A Savory Orzo Dish with Mushrooms, Broccoli, and Bacon",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab926b370fc4ccf78008d5c/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=aa5a239444940cb459e6cd4f608417fb9c4b485110b06c090bb299e4128a2e64",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:22:44Z",
+            "updated_at": "2026-09-27T14:22:48Z",
+            "total_time": "PT30M",
+            "prep_time": "PT10M",
+            "nutrition": {}
+        },
+        {
+            "id": "6ab926785176eb0b1c243b6b",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/reel/625384110414214",
+            "title": "High Protein Plant-Based Burritos",
+            "headline": "Powerful Plant-Based Burritos with Tofu and Veggies",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab926785176eb0b1c243b6b/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=2443bcca45ca5488b03d17f341032c016ae8d27ceac7edef128f4bca72262d1f",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:21:44Z",
+            "updated_at": "2026-09-27T14:21:47Z",
+            "total_time": "PT45M",
+            "prep_time": "PT20M",
+            "nutrition": {}
+        },
+        {
+            "id": "6ab9267670fc4ccf78008d49",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/StrongRootsPlantBased/videos/1191592075604866/",
+            "title": "Galettes de Choux Fleurs Gratinées",
+            "headline": "Crispy Cauliflower Galettes with Gruyere Gratin",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab9267670fc4ccf78008d49/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=c2c3121d52573628d69b0fdabbc561067dc1e772b6ce4fe9d2968c0b7015b742",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:21:44Z",
+            "updated_at": "2026-09-27T14:21:47Z",
+            "total_time": "PT35M",
+            "prep_time": "PT15M",
+            "nutrition": {}
+        },
+        {
+            "id": "6ab926435176eb0b1c243b5f",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/reel/2095769077562609",
+            "title": "Crispy Chickpea Cutlets",
+            "headline": "Golden, Crunchy Chickpea Cutlets",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab926435176eb0b1c243b5f/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=7f91c1b202ce8541040563fb36a97282a69e758d9edd9de10e89360157100ce1",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:20:51Z",
+            "updated_at": "2026-09-27T14:20:54Z",
+            "total_time": "PT25M",
+            "prep_time": "PT15M",
+            "nutrition": {}
+        },
+        {
+            "id": "6ab925e5c15284c3597e55ac",
+            "business_division": {
+                "region_code": "FR",
+                "brand": "BRAND_HELLOFRESH"
+            },
+            "owner_id": "0b069500-1b60-4014-9904-80878106870e",
+            "owner_type": "user",
+            "url": "https://www.facebook.com/reel/2079417652465941",
+            "title": "Chocolate Brownie Overnight Oats",
+            "headline": "Decadent Chocolate Brownie Overnight Oats",
+            "thumbnail_url": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab925e5c15284c3597e55ac/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUWVOTII52C%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165546Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJGMEQCIBvylZPn3FBI5KjgMpo6FUVPu432y9mkmt3wolK4j%2FPeAiBbuh5NL5%2FSbGPBYxoxkjp36joSEgLZvBUVsOLoJcfRwir5BAg5EAUaDDQ4OTE5ODU4OTIyOSIMMmlQ2q3ZDJJ5J69AKtYEru9K%2B8w90Mk5lmeN4bBFpJOlCjzZG93Y%2B23cjn%2BS413TREXRNm48ZcBEM4bZSwIJCUdmcEL81om8Eq10vi6E6p5Q4dYXkXvabth8kVqq6Ug38KpJwnU6Z4HzIpOGiH2Qb9Jxj14ZQq8JbnHppYAWlCF0piP3OqxwkzHmc1k9NMPjSuMkz4wx7TcRugLiKLfFi7n4cp%2BTybDNQk1%2Bk3L2Q%2FG2iXXV%2FTCqvswfJRfZjvGKLBhjmWkM5sw%2BC%2F98Lyq5kZzzagFl%2BobKu7NJ3hEz6eQ8BLjGEHpJqCOJjqBXkBMtjuoE0wmRcY15SfYl9avaZyGhb1yy2p%2F5GKzv7rMx%2FJ2ykrwbSTZQcnUCXjOyXd%2F6BFFF2dCW6j0gbj3lelf4VU1y7sGzi3qAeP60DaB62OV4u7ZtIopiHL%2F8UY%2B8mBF6s90O%2F4rkIChUDkKetA5Px3MFhjuY97oO6Kh1AZ8WpENTpzrwBLnDiYFdfvmCXD3BU2ZJub1GyRDRZbbGDyzPaceHLPMr8VmXTgeKJs2XUHIraNkqkvc9oIIBdRqUoGPQ0mJ8lNCsfDJyEw2D%2FJUG7zTNvuIhq2mqE4u2o4wksfrUNWkWxGWMfo9x1M1uUuQg9qiqSxrLDjyb9OJRbrR40iW3mK9RdcF5JqoIpVhmjLBqXWNQ90UdudrfWhwrPt3hS7mXh3KLwalxwAxm9WFly1YD71Yf%2BnH6i5a1xik7ucxRVpgrEL9CaennpiPFKL%2BX2WiDhkRfbQ0fM0l1UHsLyGyiDGfiWsWoJS4I6gVP%2BVzzmu5PQzCer%2BrVBjqZAeKGSPJzAlW4veASVJCmKpZpjYmwPKrREOYmj04Id27BNoAxKJ01TTBgZV25DlgxxlvLnjim7kz5SdUi1Ir9EpG3ZSR5EjTsN6IIr%2FP8VCdjjgy3TfKQyj1eiuDtxIUx8WgZil5YHeJcSevgTBy%2F5SSE4%2F3FRniWTl7JhZXH2roVKLMIbKeoEu6344GHFp1EOXPejHSU5Prsqw%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=80f0ee1d6cba1206aa197ef4019176ee28ee250b1f114d5d1cb1d7bf459099b4",
+            "has_recipe_extracted": true,
+            "source_platform": "facebook",
+            "created_at": "2026-09-27T14:19:17Z",
+            "updated_at": "2026-09-27T14:19:23Z",
+            "total_time": "PT45M",
+            "prep_time": "PT15M",
+            "nutrition": {}
+        }
+    ],
+    "pagination": {
+        "next_cursor": "NmFiOTI1ZTRjMTUyODRjMzU5N2U1NWFh",
+        "has_more": true,
+        "limit": 6,
+        "total_count": 115
+    }
+}

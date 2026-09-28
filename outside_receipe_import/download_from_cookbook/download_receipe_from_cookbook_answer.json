@@ -1,0 +1,222 @@
+{
+    "id": "6ab926c1c15284c3597e55dc",
+    "name": "Crispy Rice Salad with Gochujang Mushrooms",
+    "headline": "Crispy Rice Salad with Flavorful Gochujang Mushrooms",
+    "description": "Dive into a bowl of our Crispy Rice Salad, where tender rice meets the deep, earthy flavors of marinated mushrooms. Topped with a creamy peanut sauce, this dish is a delightful fusion of textures and tastes.",
+    "imagePath": "https://hf-cookbook-prod.s3.eu-west-1.amazonaws.com/0b069500-1b60-4014-9904-80878106870e/6ab926c1c15284c3597e55dc/thumbnail.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256\u0026X-Amz-Checksum-Mode=ENABLED\u0026X-Amz-Credential=ASIAXDZUCCUW2QT6NTFM%2F20260928%2Feu-west-1%2Fs3%2Faws4_request\u0026X-Amz-Date=20260928T165718Z\u0026X-Amz-Expires=900\u0026X-Amz-Security-Token=IQoJb3JpZ2luX2VjEHEaCWV1LXdlc3QtMSJHMEUCIHPU%2B5FnyjhjCPd3zYaSgJKYitCFjvAaFspqmgiBgB8MAiEAqMFV6YdW%2BjLaTMSLOup6a4B%2Fha%2Bg5o04UJf85PXyRWMq%2BQQIOhAFGgw0ODkxOTg1ODkyMjkiDADjmBjmFmCKOYw0%2FyrWBD4fRp%2FfzUYpf%2FntwI35tOlwLL5xJwCtigvv9kIVHnYu0bOEQXh3olufTuIVyeqPPJ0AkBAvf%2B0EvSY2OUzbLh9zWhCP2YWImh%2Bl8NTO0Gl1wm203RMzC7SO%2BfB8ZfdpLFKkChEaC82SkE0W4aQpgZSor3La3jR92UZeyypJHMPWo6giqfhTDGjxlvBBjaGq9C7HNR0mntBHxIl7CLpHMsBMSDCAQY3NUbIwT0n2JpcDn7H242CLNEXctkSV2Q6Q4Ju2FRafXdY76Gi%2FuwylWCrh%2Bu6jvJ33vD55ndq7lHMFHCNFdXABXZsBsTC89TUH8HMhDbrS%2FPz2ajYee8l1X7QKqErBTuBx%2BJjdv%2BDhb7jDPEZvDTY4EHCK2NGYj40BnHUHnonOH%2FHLQ9SoGfkJxPcHkHFldyDVUUdrTov4t9gdK1jCDy0wlry1cSpmCwzQqJcMRE62l0I1p56lbDwTUZweqxdVs5WTziBOECvBpUt83RoWdMqQ%2BuGQRXbGu%2BxODUspic78rgdV3BYtmW%2FT2iAAezd3xENVPpX9ao5UKrDjkgeMmJh4reV7VOJAcO3hG5eHxMb8NTxOOG6IEd%2BjKEIfRrXSspazqx%2BJtfHK38fUjX1%2BEFu4Mvkm2OgNlT3%2BfdO%2BRaH82RINtH2ccD8vrFi7zhAF9k8%2B9TworRqn3Q0hl9n0zrN20JLdoZDSuhufCKlVPu%2BzpSFFOEvcK8CTTcDtwmDD8pZL8RKgQuXbnKLIn%2B1ii7UsnfolSjUsNpyWZkZmJc5DkeIqwSq9kkrjGmMQi76Vsacwm7Dq1QY6mAE%2FT65fG5WmLTDl3MUA8ynx7N2V3LxJaWfohkYg5ZulHT46kxk7XG1EAN9Tb8XNRjx%2F581Y2Iya168CrRYfQD54jXRLaNsavPzfA0XDo9r0NM8SI4Cf4YfHZcoRWE1ib9JqWStCuOXvc75dlOFDSTCf7fFis7JqXVbx6osbL%2Fe0EpJvNVhq1SPlG%2FVuR33HKIBOFQjcRAeAtg%3D%3D\u0026X-Amz-SignedHeaders=host\u0026x-id=GetObject\u0026X-Amz-Signature=3bb57ef01f2d60cec3afa163cb6bcd05054b7403ea0c5e6b1774eecb802df951",
+    "websiteUrl": "https://www.facebook.com/watch/?v=529257213575000",
+    "prepTime": "PT10M",
+    "totalTime": "PT25M",
+    "difficulty": 2,
+    "nutrition": [],
+    "ingredients": [
+        {
+            "id": "5c521d14c445fa22590d9fb2",
+            "name": "Leftover Rice",
+            "imagePath": "/ingredient/5c521d14c445fa22590d9fb2-06aa856e.png"
+        },
+        {
+            "id": "ing-1",
+            "name": "Korean King Oyster Mushrooms",
+            "imagePath": "/image/555432224dab71d8588b456f.png"
+        },
+        {
+            "id": "ing-2",
+            "name": "Shimeji Mushrooms",
+            "imagePath": "/image/555432224dab71d8588b456f.png"
+        },
+        {
+            "id": "ing-3",
+            "name": "Peanut Sauce"
+        }
+    ],
+    "steps": [
+        {
+            "index": 1,
+            "instructions": "Marinate the mushrooms to bring out their deep rumani flavor.",
+            "instructionsHTML": "\u003cp\u003eMarinate the mushrooms to bring out their deep rumani flavor.\u003c/p\u003e",
+            "ingredientIds": [
+                "ing-1",
+                "ing-2"
+            ],
+            "utensilIds": [
+                "ut-0"
+            ]
+        },
+        {
+            "index": 2,
+            "instructions": "Cook the mushrooms until they are perfectly sealed.",
+            "instructionsHTML": "\u003cp\u003eCook the mushrooms until they are perfectly sealed.\u003c/p\u003e",
+            "ingredientIds": [
+                "ing-1",
+                "ing-2"
+            ],
+            "utensilIds": [
+                "ut-1",
+                "ut-2"
+            ]
+        },
+        {
+            "index": 3,
+            "instructions": "Top the dish with the most delicious peanut sauce.",
+            "instructionsHTML": "\u003cp\u003eTop the dish with the most delicious peanut sauce.\u003c/p\u003e",
+            "ingredientIds": [
+                "ing-3"
+            ]
+        }
+    ],
+    "yields": [
+        {
+            "yields": 2,
+            "ingredients": [
+                {
+                    "id": "5c521d14c445fa22590d9fb2",
+                    "amount": 1,
+                    "unit": "cooked"
+                },
+                {
+                    "id": "ing-1",
+                    "amount": 200,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-2",
+                    "amount": 100,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-3",
+                    "amount": 0.5,
+                    "unit": "cup"
+                }
+            ]
+        },
+        {
+            "yields": 4,
+            "ingredients": [
+                {
+                    "id": "5c521d14c445fa22590d9fb2",
+                    "amount": 2,
+                    "unit": "cooked"
+                },
+                {
+                    "id": "ing-1",
+                    "amount": 400,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-2",
+                    "amount": 200,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-3",
+                    "amount": 1,
+                    "unit": "cup"
+                }
+            ]
+        },
+        {
+            "yields": 6,
+            "ingredients": [
+                {
+                    "id": "5c521d14c445fa22590d9fb2",
+                    "amount": 3,
+                    "unit": "cooked"
+                },
+                {
+                    "id": "ing-1",
+                    "amount": 600,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-2",
+                    "amount": 300,
+                    "unit": "g"
+                },
+                {
+                    "id": "ing-3",
+                    "amount": 1.5,
+                    "unit": "cup"
+                }
+            ]
+        }
+    ],
+    "tags": [
+        {
+            "name": "Salad",
+            "displayLabel": false
+        },
+        {
+            "name": "Vegetarian",
+            "displayLabel": false
+        }
+    ],
+    "allergens": [
+        {
+            "name": "Peanuts",
+            "tracesOf": false
+        }
+    ],
+    "utensils": [
+        {
+            "id": "ut-0",
+            "name": "Cutting Board"
+        },
+        {
+            "id": "ut-1",
+            "name": "Skillet"
+        },
+        {
+            "id": "ut-2",
+            "name": "Spatula"
+        }
+    ],
+    "createdAt": "2026-09-27T14:22:58Z",
+    "updatedAt": "2026-09-27T14:23:01Z",
+    "source": {
+        "url": "https://www.facebook.com/watch/?v=529257213575000",
+        "sourcePlatform": "facebook"
+    },
+    "actions": {
+        "view": {
+            "targetId": "6ab926c1c15284c3597e55dc",
+            "targetSource": "cookbook"
+        },
+        "edit": {
+            "allowed": true,
+            "targetId": "6ab926c1c15284c3597e55dc"
+        },
+        "clone": {
+            "allowed": false
+        },
+        "bookmark": {
+            "allowed": false
+        },
+        "share": {
+            "allowed": true
+        },
+        "delete": {
+            "allowed": true,
+            "targetId": "6ab926c1c15284c3597e55dc"
+        },
+        "report": {
+            "allowed": false
+        },
+        "leaveFeedback": {
+            "allowed": true,
+            "targetId": "6ab926c1c15284c3597e55dc"
+        },
+        "markAsCooked": {
+            "allowed": true,
+            "targetId": "6ab926c1c15284c3597e55dc"
+        },
+        "groceryList": {
+            "allowed": true,
+            "targetId": "6ab926c1c15284c3597e55dc"
+        },
+        "cookingMode": {
+            "allowed": false
+        }
+    }
+}
