@@ -8,6 +8,8 @@
   --couleur-tag: #2f6f4f;      /* vert : tags */
   --couleur-cuisine: #3a5ba0;  /* bleu : cuisine */
   --couleur-saison: #7a5c00;   /* ocre : légumes de saison */
+  --couleur-hellofresh: #4d7a12; /* provenance : HelloFresh */
+  --couleur-carnet: #7a3e8a;     /* provenance : carnet (Facebook, Marmiton...) */
   --couleur-erreur: #8a1c1c;
 }
 * { box-sizing: border-box; }
@@ -209,11 +211,14 @@ header h1 { margin: 0; font-size: 1.4rem; white-space: nowrap; }
 .badge-tag { background: var(--couleur-tag); }
 .badge-cuisine { background: var(--couleur-cuisine); }
 .badge-saison { background: var(--couleur-saison); }
-.badge-manuel {
+/* Provenance : badge contour (≠ badges pleins de catégorie), couleur par famille */
+.badge-provenance {
   background: transparent;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
+  color: var(--couleur-carnet);
+  border: 1px solid currentColor;
 }
+.badge-provenance--hellofresh { color: var(--couleur-hellofresh); }
+.badge-provenance--manuel { color: var(--text-muted); border-color: var(--border); }
 
 .compteur { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px; }
 .compteur.vide { padding: 24px 0; font-size: 0.95rem; }

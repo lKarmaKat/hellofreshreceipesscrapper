@@ -1,5 +1,8 @@
-# Import de recettes externes dans le carnet HelloFresh.
-#   requests      : appels HTTP vers l'API interne HelloFresh
-#   python-dotenv : charge HF_BEARER_TOKEN / HF_PUBLIC_ID depuis .env (non commité)
+# Import de recettes externes dans le carnet HelloFresh (import_recettes.py)
+# et téléchargement du carnet vers recettes/cookbook/ (telecharger_recettes.py).
+#   requests            : appels HTTP vers l'API interne HelloFresh
+#   python-dotenv       : charge HF_BEARER_TOKEN / HF_PUBLIC_ID depuis .env (non commité)
+#   python-frontmatter  : relit les recette.md déjà téléchargés (re-synchronisation)
 requests>=2.31,<3
 python-dotenv>=1.0,<2
+python-frontmatter>=1.1,<2

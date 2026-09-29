@@ -8,8 +8,11 @@ collection qui accepte aussi des recettes ajoutées à la main.
 | | Rôle |
 |---|---|
 | `hellofresh_menu_extract/script.js` | Userscript (Tampermonkey) : intercepte les recettes sur hellofresh.fr, appelle l'API interne, exporte un zip `recette.md` + images par recette. |
+| `outside_receipe_import/import_recettes.py` | Importe des recettes externes (Facebook, Marmiton…) dans le carnet HelloFresh. |
+| `outside_receipe_import/telecharger_recettes.py` | Télécharge le carnet HelloFresh vers `recettes/cookbook/<plateforme>/`. |
 | `serveur/` | Serveur Flask local : lit `recettes/`, normalise, expose une API JSON + les images + le viewer. |
-| `viewer/` | Page web (servie par le serveur sur `/`) : grille, recherche, filtres tags / cuisine, modale par recette. Vanilla JS + `marked`. |
+| `viewer/` | Page web (servie par le serveur sur `/`) : grille, recherche, filtres provenance / tags / cuisine / durée / saison, modale par recette. Vanilla JS + `marked`. |
+| `export_recettes.py` | Sauvegarde zip de `recettes/` (tout, ou une collection) dans `dist/`. |
 
 Le format des `recette.md` et les détails d'architecture sont dans [CLAUDE.md](CLAUDE.md).
 
@@ -77,8 +80,35 @@ allumée en permanence (Raspberry Pi), passer plus tard par `waitress` ou
 
 ## Ajouter des recettes
 
-- **Depuis le scraper** : dézipper le contenu d'un export dans `recettes/`, de façon à obtenir `recettes/<slug>/recette.md` (+ `recettes/<slug>/images/`).
-- **À la main** : créer `recettes/<mon-slug>/recette.md`. Seul le champ `titre` est obligatoire — voir le format dans [CLAUDE.md](CLAUDE.md).
+Les recettes sont rangées par provenance :
+
+```
+recettes/
+  hellofresh/<id>-<slug>/            userscript HelloFresh
+  cookbook/<plateforme>/<id>-<slug>/ carnet HelloFresh (facebook, marmiton…)
+  manuel/<slug>/                     recettes saisies à la main
+```
+
+- **Depuis le userscript** : dézipper le contenu d'un export dans `recettes/hellofresh/`, de façon à obtenir `recettes/hellofresh/<slug>/recette.md` (+ `images/`).
+- **Depuis le carnet HelloFresh** : avec un token frais dans `outside_receipe_import/.env` (voir `.env.example`) :
+
+  ```powershell
+  .venv\Scripts\python -m pip install -r outside_receipe_import\requirements.txt
+  .venv\Scripts\python outside_receipe_import\telecharger_recettes.py --simuler   # voir ce qui serait fait
+  .venv\Scripts\python outside_receipe_import\telecharger_recettes.py
+  ```
+
+  Relançable à volonté : seules les recettes nouvelles ou modifiées dans le carnet sont (re)téléchargées. Les doublons du carnet (même URL importée deux fois) sont listés en fin de run.
+- **À la main** : créer `recettes/manuel/<mon-slug>/recette.md`. Seul le champ `titre` est obligatoire — voir le format dans [CLAUDE.md](CLAUDE.md).
+
+Le nom du dossier de chaque recette doit être unique dans toute la collection.
+
+### Sauvegarde
+
+```powershell
+.venv\Scripts\python export_recettes.py                          # tout -> dist\recettes-HH-MM-JJ-MM-AAAA.zip
+.venv\Scripts\python export_recettes.py --collection cookbook    # une partie seulement (répétable)
+```
 
 Le serveur re-scanne `recettes/` à chaque requête : il suffit de rafraîchir la page, pas besoin de le redémarrer.
 
@@ -90,5 +120,5 @@ Le contenu de `recettes/` n'est **pas** versionné (voir `.gitignore`).
 |---|---|
 | `GET /api/recettes` | liste (tous les champs sauf le corps) + erreurs de lecture |
 | `GET /api/recettes/<slug>` | une recette complète, corps markdown inclus |
-| `GET /recettes/<slug>/images/<fichier>` | image d'une recette |
+| `GET /recettes/<chemin>/images/<fichier>` | image d'une recette (`<chemin>` = `hellofresh/<slug>`, `cookbook/facebook/<slug>`…) |
 | `GET /` | le viewer (page de repli tant que `viewer/` est vide) |

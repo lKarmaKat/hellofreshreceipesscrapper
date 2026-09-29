@@ -5,9 +5,10 @@
 Scraper les recettes HelloFresh et les rendre consultables hors-ligne, dans une collection qui accepte aussi des recettes ajoutées à la main :
 
 1. **`hellofresh_menu_extract/script.js`** — Userscript (Tampermonkey/Greasemonkey) qui s'exécute sur hellofresh.fr, intercepte les IDs de recettes via les réponses fetch du site, récupère le détail de chaque recette via l'API interne HelloFresh, puis exporte un zip contenant pour chaque recette un dossier avec un `recette.md` (frontmatter YAML + instructions) et les images (image principale, une image par étape, une vignette détourée par ingrédient). Les vignettes d'ingrédients sont téléchargées en *best effort* : un échec réseau est loggué (`console.warn`) sans faire échouer la recette. Format décrit dans **[Format des recettes : dossier `recettes/`](#format-des-recettes--dossier-recettes)** ci-dessous.
-2. **`outside_receipe_import/import_recettes.py`** — Script Python (pas un userscript) qui importe des recettes trouvées ailleurs (Facebook, TikTok, Marmiton…) dans le **carnet HelloFresh du compte** (pas dans `recettes/`), en postant chaque URL à l'API interne du carnet, qui fait l'extraction elle-même. File d'attente + journal de dédoublonnage en fichiers texte locaux. Détail dans **[Import de recettes externes (`outside_receipe_import/`)](#import-de-recettes-externes-outside_receipe_import)** ci-dessous. Ne produit pas de `.md` local : rapatrier ces recettes vers `recettes/` demanderait un script symétrique à `hellofresh_menu_extract/script.js` ciblant l'API cookbook au lieu de l'API menu — pas encore écrit.
-3. **Serveur Python** (`serveur/app.py`) — Petit serveur Flask local qui découvre les dossiers `recettes/`, parse le frontmatter avec `python-frontmatter` (PyYAML), normalise, et expose une API JSON + les images + le viewer. Détail dans **[Serveur (`serveur/`)](#serveur-serveur)** ci-dessous.
-4. **Viewer** (`viewer/` : `index.html`, `style.css`, `app.js`) — Page servie par le serveur : grille de cartes, recherche (titre / sous-titre / ingrédients / tag / cuisine), filtres tags (ET) et cuisine (OU), slider durée max, filtre **« légumes de saison »** (mois de référence + seuil % ; les recettes sans légume identifié tombent dans une section « Hors catégorie »), modale par recette (méta, ingrédients, allergènes, instructions rendues avec `marked`). Consomme uniquement l'API JSON, ne parse aucun `.md`. Vanilla JS, seule dépendance `marked` via CDN.
+2. **`outside_receipe_import/import_recettes.py`** — Script Python (pas un userscript) qui importe des recettes trouvées ailleurs (Facebook, TikTok, Marmiton…) dans le **carnet HelloFresh du compte** (pas dans `recettes/`), en postant chaque URL à l'API interne du carnet, qui fait l'extraction elle-même. File d'attente + journal de dédoublonnage en fichiers texte locaux. Détail dans **[Import de recettes externes (`outside_receipe_import/`)](#import-de-recettes-externes-outside_receipe_import)** ci-dessous. Ne produit pas de `.md` local : c'est le rôle de `telecharger_recettes.py`.
+   **`outside_receipe_import/telecharger_recettes.py`** — Pendant du précédent : rapatrie le carnet HelloFresh vers `recettes/cookbook/<plateforme>/` au même format `recette.md` que les recettes HelloFresh (re-synchronisation incrémentale, dédoublonnage par URL source). Détail dans la même section.
+3. **Serveur Python** (`serveur/app.py`) — Petit serveur Flask local qui découvre les recettes sous `recettes/` (à toute profondeur, rangées par provenance), parse le frontmatter avec `python-frontmatter` (PyYAML), normalise, et expose une API JSON + les images + le viewer. Détail dans **[Serveur (`serveur/`)](#serveur-serveur)** ci-dessous.
+4. **Viewer** (`viewer/` : `index.html`, `style.css`, `app.js`) — Page servie par le serveur : grille de cartes, recherche (titre / sous-titre / ingrédients / tag / cuisine), filtres provenance (OU : HelloFresh / Facebook / Marmiton / Manuel…), tags (ET) et cuisine (OU), slider durée max, filtre **« légumes de saison »** (mois de référence + seuil % ; les recettes sans légume identifié tombent dans une section « Hors catégorie »), modale par recette (méta, ingrédients, allergènes, instructions rendues avec `marked`). Consomme uniquement l'API JSON, ne parse aucun `.md`. Vanilla JS, seule dépendance `marked` via CDN.
 5. **Front Raspberry Pi** *(objectif long terme)* — Front-end **séparé** de `viewer/` (dossier `rpi/`, à créer) pour un Raspberry Pi avec écran tactile, enceinte et micro : consultation des recettes au doigt ou à la voix, puis guidage pas à pas en synthèse vocale (« étape suivante », « répète », « répète la partie sur l'oignon », « combien de carotte ? »). Pipeline **100 % local et sans LLM** (briques légères : wake word, reconnaissance vocale à vocabulaire contraint, intentions, synthèse vocale). C'est la raison de garder les instructions en **Markdown lisible** plutôt qu'en structure rigide : bon pour la synthèse vocale, et les titres d'étapes `###` servent de points d'arrêt naturels. Détail dans **[Front Raspberry Pi](#front-raspberry-pi)** ci-dessous.
 
 **Principe de conception** : la collection doit accepter des recettes qui ne viennent pas de HelloFresh (saisies à la main, souvent sans images, sans `cuisine`, sans `tags`, sans `allergenes`, sans valeurs nutritionnelles). Seul `titre` est réellement obligatoire ; tout champ absent = information inconnue, la recette reste valide et affichable.
@@ -17,7 +18,7 @@ Scraper les recettes HelloFresh et les rendre consultables hors-ligne, dans une 
 Le projet héberge plusieurs scripts d'extraction HelloFresh distincts (menu, et d'autres à venir — historique de commandes, etc.), en plus de l'infra partagée qui les consomme. Convention : **un sous-dossier complet par script** (le script + ses fixtures/état propres) ; des fixtures capturées pour un script pas encore écrit vivent en sous-dossier nommé dans le script existant le plus proche plutôt que de justifier leur propre dossier racine (ex. `hellofresh_past_deliveries/` sous `hellofresh_menu_extract/`) ; à la racine uniquement ce qui est partagé entre scripts ou consommé par eux :
 
 - `hellofresh_menu_extract/` — `script.js` (extraction des recettes du menu) et ses fixtures : `menu.json`, `exported_receipes.json`, `receipe_detail/` (`receipe_request.js`, `receipe_response.json` — détail d'une recette du menu), `hellofresh_past_deliveries/` (`past_deliveries_fetch_request.js`, `past_deliveries_response.json` — historique de commandes, en vue d'un futur script distinct pas encore écrit).
-- `outside_receipe_import/` — `import_recettes.py` (import de recettes externes dans le carnet HelloFresh via l'API cookbook), ses fixtures (`import_request_from_url_request.js`, `import_request_from_url_response.json`, `www.hellofresh.fr.har`), `.env.example` / `requirements.txt`, et son état local non versionné (`to_import.txt`, `imported.txt`, `.env`).
+- `outside_receipe_import/` — `import_recettes.py` (import de recettes externes dans le carnet HelloFresh via l'API cookbook), `telecharger_recettes.py` (carnet → `recettes/cookbook/`), `url_source.py` (normalisation d'URL partagée par les deux), leurs fixtures (`import_from_url_in_cookbook/`, `get_all_receipe_summary/`, `download_from_cookbook/`, `www.hellofresh.fr.har`), `.env.example` / `requirements.txt`, et l'état local non versionné (`to_import.txt`, `imported.txt`, `.env`).
 - Racine — infra partagée : `serveur/` (API + normalisation), `viewer/` (front desktop), `recettes/` (collection, non versionnée), `export_recettes.py` + `dist/` (sauvegarde zip de `recettes/`, indépendante de la source des recettes), `.venv/` (venv de `serveur/`).
 
 ## Règle de fonctionnement avec Claude
@@ -40,12 +41,23 @@ Pour autoriser une modification, dire à Claude d'**"appliquer"** ou d'**"edit"*
 
 ## Import de recettes externes (`outside_receipe_import/`)
 
-Script Python indépendant du userscript Tampermonkey — importe des recettes trouvées ailleurs (Facebook, TikTok, Marmiton...) dans le **carnet HelloFresh du compte connecté**, via l'API interne utilisée par `hellofresh.fr/cookbook/import`. **Ne touche pas à `recettes/`** : la recette atterrit côté serveur HelloFresh, pas en local. Rapatrier ensuite ces recettes vers le format `recette.md` local demanderait un script symétrique à `hellofresh_menu_extract/script.js`, mais ciblant l'API cookbook au lieu de l'API menu — pas encore écrit.
+Script Python indépendant du userscript Tampermonkey — importe des recettes trouvées ailleurs (Facebook, TikTok, Marmiton...) dans le **carnet HelloFresh du compte connecté**, via l'API interne utilisée par `hellofresh.fr/cookbook/import`. **Ne touche pas à `recettes/`** : la recette atterrit côté serveur HelloFresh, pas en local. Le rapatriement en `recette.md` est fait ensuite par `telecharger_recettes.py` (voir plus bas).
 
 - **Lancement** : `pip install -r outside_receipe_import/requirements.txt`, copier `.env.example` → `.env` (renseigner `HF_BEARER_TOKEN` et `HF_PUBLIC_ID`, récupérables depuis DevTools sur la page d'import du carnet — jetables, ~30 min de durée de vie comme le token du userscript), lister les URLs à importer dans `to_import.txt` (une par ligne, `#` = commentaire), puis `python import_recettes.py`.
-- **Fonctionnement** : POST de chaque URL vers `gw/cookbook/v2/external-recipes` (l'API HelloFresh fait l'extraction elle-même) ; 3 imports en parallèle par lot, départs espacés de 50 ms. Dédoublonnage sur l'**URL** (pas sur l'id renvoyé : l'API n'est pas idempotente, réimporter une URL déjà traitée crée un doublon dans le carnet) via `imported.txt` (journal des succès) ; les URLs réussies sont retirées de `to_import.txt` à chaque run, celles en échec y restent pour être retentées au run suivant. Un `401` en cours de run arrête les lots restants (token expiré).
+- **Fonctionnement** : POST de chaque URL vers `gw/cookbook/v2/external-recipes` (l'API HelloFresh fait l'extraction elle-même) ; 3 imports en parallèle par lot, départs espacés de 50 ms. Dédoublonnage sur l'**URL normalisée** (`url_source.normaliser_url()` : `www.`/`m.` et slash final retirés, paramètres de partage jetés — `comment_id`, `mibextid`, `utm_*`… ; pour Facebook seuls `v`, `story_fbid`, `id`, `fbid` sont gardés) — pas sur l'id renvoyé : l'API n'est pas idempotente, réimporter une URL déjà traitée crée un doublon dans le carnet. Via `imported.txt` (journal des succès), et aussi entre les lignes de `to_import.txt` ; les URLs réussies sont retirées de `to_import.txt` à chaque run, celles en échec y restent pour être retentées au run suivant. Un `401` en cours de run arrête les lots restants (token expiré).
 - **Vérification** : compte les recettes du carnet (`GET .../v1/external-recipes`, `pagination.total_count`) avant/après le run et compare l'écart au nombre de succès comptabilisés.
 - **Fichiers locaux non versionnés** (`.gitignore`) : `.env`, `to_import.txt`, `imported.txt`.
+
+### Téléchargement du carnet (`telecharger_recettes.py`)
+
+Rapatrie les recettes du carnet vers `recettes/cookbook/<plateforme>/<id>-<slug>/` (`recette.md` + `images/hero.jpg` + vignettes d'ingrédients). Même `.env` que l'import. `python telecharger_recettes.py` (`--simuler` : plan sans téléchargement ; `--force` : tout re-télécharger ; `--dossier` : autre cible).
+
+- **API** : liste `GET gw/cookbook/v1/external-recipes` (pagination par curseur : `pagination.next_cursor` / `has_more`). Le nom du paramètre de curseur n'a pas été capturé : le script essaie `cursor`, `next_cursor`, `after`, `page_token` et garde le premier qui renvoie une page neuve ; si la pagination reste incomplète (`len < total_count`), il le dit et ne signale pas d'orphelines. Détail `GET gw/cookbook/v2/recipes/<id>` (header `x-requested-by: inspire`).
+- **Mémoire = les `.md` déjà écrits**, pas de registre : `url`, `id`, `maj_carnet` du frontmatter. Supprimer un dossier → re-téléchargé au run suivant.
+- **Synchro** : clé = URL normalisée. Absente en local → téléchargée ; `updated_at` du carnet > `maj_carnet` (ou entrée retenue d'id différent) → dossier réécrit ; sinon sautée. Une recette locale disparue du carnet est conservée et listée. Écriture dans `.tmp-<id>/` puis renommage (le serveur et l'export ignorent les dossiers cachés).
+- **Doublons du carnet** : l'id identifie une *entrée* du carnet, pas une recette (même URL importée deux fois = deux ids). Une entrée par URL normalisée : celle déjà en local, sinon la plus récemment modifiée ; les autres sont listées en fin de run (à supprimer à la main dans le carnet, le script ne supprime rien côté HelloFresh). Le titre n'est **pas** une clé (deux « Rougail Saucisses » de posts différents coexistent) : titres identiques + URLs différentes = simple avertissement.
+- **Plateforme** (sous-dossier) : `slugify(source_platform)` ; si vide/générique (`web`, `other`…) → domaine de l'URL (`marmiton.org` → `marmiton`), sinon `autre`.
+- **Conversion** (différences avec l'API recette du menu) : ingrédients **sans `type`** (la saisonnalité matche donc sur le `nom`, FR ou EN selon le post d'origine — compléter `legumes.json` via `/maj-legumes-saison`) ; vignette seulement si `imagePath` commence par `/ingredient/` (catalogue HF, servi par `media.hellofresh.com/.../hellofresh_s3`) — `/image/555432224dab71d8588b456f.png` est un placeholder générique ignoré ; étapes sans image ni légende (`### N. Étape N`) ; `description` en paragraphe d'intro avant `## Instructions` ; `headline` (toujours en anglais, généré par HF) → `sous_titre` ; tags → `{ nom, type: slugify(nom) }` ; allergènes EN → slugs HF (`Peanuts` → `peanuts`, `tracesOf` → `traces-of-…`, table `ALLERGENES`) ; entités HTML décodées (`d&#39;Orzo`) ; yield 2 portions ; `qte`/`unite` émis directement quand `amount` est numérique. `imagePath` du hero = URL S3 présignée valable 15 min → téléchargée juste après le détail ; échec du hero = échec de la recette (retentée au run suivant), vignettes en best effort.
 
 ## Serveur (`serveur/`)
 
@@ -53,7 +65,7 @@ Flask, un seul processus local. Sert de source de vérité : c'est lui (pas le v
 
 - **Lancement** : `pip install -r serveur/requirements.txt` puis `python serveur/app.py` → `http://127.0.0.1:8000`. Instructions détaillées (venv, Windows/RPi, config) dans [README.md](README.md).
 - **Config** (variables d'env, optionnelles) : `RECETTES_DIR` (défaut `<racine>/recettes`), `VIEWER_DIR` (défaut `<racine>/viewer`), `HOST` (défaut `127.0.0.1`), `PORT` (défaut `8000`). `debug`/reloader actif seulement si `HOST` est local.
-- **Découverte** : re-scan complet de `recettes/*/recette.md` à chaque requête API (collection locale de quelques dizaines de recettes → quelques ms ; on ajoute/édite un `.md` et on rafraîchit). Le slug = nom du dossier.
+- **Découverte** : re-scan complet des `recette.md` sous `recettes/`, **à toute profondeur**, à chaque requête API (~850 recettes → ~1 s, surtout le parse YAML ; on ajoute/édite un `.md` et on rafraîchit). Dossiers cachés ignorés (`.tmp-*` du téléchargeur). Le slug = nom du **dossier feuille** (unique grâce au préfixe `<id>-`) ; deux dossiers de même nom → le second part dans `erreurs[]`. Le chemin relatif (`cookbook/facebook/<slug>`) sert à résoudre les images et la provenance.
 - **Dépendances** : `Flask`, `python-frontmatter` (tire `PyYAML`). Venv dans `.venv/` (git-ignoré).
 
 ### Endpoints
@@ -62,20 +74,21 @@ Flask, un seul processus local. Sert de source de vérité : c'est lui (pas le v
 |---|---|
 | `GET /api/recettes` | `{ recettes: [...], erreurs: [...] }` — tous les champs **sauf `corps`**. Trié par `titre`. |
 | `GET /api/recettes/<slug>` | une recette, tous les champs **+ `corps`** (markdown brut, liens images réécrits en absolu). `404` JSON si absente, `422` si `.md` illisible. |
-| `GET /recettes/<slug>/images/<fichier>` | image statique (`send_from_directory`, anti-traversal). |
+| `GET /recettes/<chemin>/images/<fichier>` | image statique (`send_from_directory`, anti-traversal) ; `<chemin>` = chemin relatif du dossier (`hellofresh/<slug>`). |
 | `GET /` , `GET /<fichier>` | sert `viewer/` ; page de repli si `viewer/` vide. |
 
 ### Normalisation (serveur → JSON)
 
 - `cuisine` : `"a, b"` (string du frontmatter) → `["a", "b"]` ; absent/`""` → `[]`.
 - `tags`, `ingredients` : listes d'objets ; absent → `[]` (on ne garde que les entrées qui sont des mappings).
-- `ingredients[].image` : `images/ingredient-<slug>.png` → URL absolue `/recettes/<slug>/...`, ou `null` si le fichier n'est pas sur le disque (comme `image_principale`). Clé absente si l'ingrédient n'a pas de visuel (recette manuelle, ingrédient sans `imagePath`).
+- `provenance` : **déduite du chemin** (le dossier fait foi) — `hellofresh/…` → `hellofresh` ; `cookbook/<plateforme>/…` → `<plateforme>` (`facebook`, `marmiton`…) ; `manuel/…` → `manuel` ; tout autre dossier de 1er niveau → son nom ; recette posée à la racine → `plateforme`/`source` du frontmatter, sinon `manuel`. Exposés aussi : `plateforme` (frontmatter brut) et `chemin` (chemin relatif du dossier).
+- `ingredients[].image` : `images/ingredient-<slug>.png` → URL absolue `/recettes/<chemin>/...`, ou `null` si le fichier n'est pas sur le disque (comme `image_principale`). Clé absente si l'ingrédient n'a pas de visuel (recette manuelle, ingrédient sans `imagePath`).
 - `allergenes` : liste, chaque item forcé en `str` (garde-fou YAML 1.1 : `- no` non quoté serait parsé en `False` par PyYAML).
 - `saison` : calculé (pas dans le frontmatter) par `saison.py` à partir des `ingredients` → `{ legumes_saisonniers: [{ nom, mois: [1..12] }], legumes_toute_annee: [nom], applicable: bool }`. Voir **[Saisonnalité](#saisonnalité-serveursaison)**.
 - `titre` absent → repli sur le slug humanisé + entrée dans `erreurs[]` (la recette reste servie).
 - `source` absent → `"manuel"` ; `id` absent → slug.
-- `image_principale` → URL absolue `/recettes/<slug>/...`, ou `null` si le fichier n'existe pas sur le disque.
-- `corps` : `![x](images/step-1.jpg)` → `![x](/recettes/<slug>/images/step-1.jpg)` (sinon le navigateur résout contre l'URL de la page). Rendu markdown → **client** (`marked`).
+- `image_principale` → URL absolue `/recettes/<chemin>/...`, ou `null` si le fichier n'existe pas sur le disque.
+- `corps` : `![x](images/step-1.jpg)` → `![x](/recettes/<chemin>/images/step-1.jpg)` (sinon le navigateur résout contre l'URL de la page). Rendu markdown → **client** (`marked`).
 - nombres : PyYAML les type déjà ; `` (vide, écrit par le scraper) → `null`.
 - un `.md` au frontmatter cassé → `erreurs[]`, n'interrompt pas la liste.
 
@@ -103,7 +116,7 @@ Filtre « légumes de saison » du viewer. Le serveur fournit la matière, le vi
 
 ## Format des recettes : dossier `recettes/`
 
-Le dossier `recettes/` contient **toutes** les recettes : celles exportées par `hellofresh_menu_extract/script.js` **et** des recettes ajoutées à la main. Le serveur Python lit ce format ; le viewer ne lit que le JSON du serveur.
+Le dossier `recettes/` contient **toutes** les recettes, rangées par provenance : celles exportées par `hellofresh_menu_extract/script.js`, celles du carnet téléchargées par `outside_receipe_import/telecharger_recettes.py`, **et** des recettes ajoutées à la main. Le serveur Python lit ce format ; le viewer ne lit que le JSON du serveur.
 
 ### Parser : une vraie lib, pas un parser maison
 
@@ -113,11 +126,21 @@ Pourquoi une vraie lib : une recette tapée à la main utilisera du YAML parfait
 
 ### Arborescence
 
-Une recette = un dossier sous `recettes/`, nommé par un slug (minuscules, tirets, sans accents). `hellofresh_menu_extract/script.js` préfixe ce slug par l'`id` de recette HelloFresh (`<id>-<slug>`) : plusieurs variantes d'une même recette (un ingrédient qui change selon les préférences) sont publiées sous un nom identique et produiraient sinon le même slug — donc une collision de dossier dans le zip. Une recette manuelle peut se contenter d'un slug nu.
+Une recette = un dossier nommé par un slug (minuscules, tirets, sans accents), rangé dans le sous-dossier de sa provenance. `hellofresh_menu_extract/script.js` et `telecharger_recettes.py` préfixent ce slug par l'`id` (`<id>-<slug>`) : plusieurs variantes d'une même recette HelloFresh (un ingrédient qui change selon les préférences) sont publiées sous un nom identique, et le carnet peut contenir deux recettes de même titre — sans l'id, collision de dossier. Une recette manuelle peut se contenter d'un slug nu. Le nom du dossier feuille doit rester unique dans toute la collection (c'est le slug de l'API).
+
+Le zip du userscript contient les dossiers de recettes à sa racine : le dézipper **dans `recettes/hellofresh/`**.
 
 ```
 recettes/
-  <slug-de-la-recette>/
+  hellofresh/<id>-<slug>/           recettes HelloFresh (userscript)
+  cookbook/<plateforme>/<id>-<slug>/ carnet HelloFresh (facebook, marmiton…)
+  manuel/<slug>/                     recettes saisies à la main
+```
+
+Contenu d'un dossier de recette :
+
+```
+<slug-de-la-recette>/
     recette.md
     images/              (optionnel — absent pour une recette manuelle sans photos)
       hero.jpg
@@ -138,7 +161,9 @@ Seul **`titre`** est obligatoire. Tout le reste est optionnel : champ absent = i
 | Champ | Oblig. | Type | Notes |
 |---|:---:|---|---|
 | `titre` | ✅ | texte | |
-| `source` | — | `hellofresh` \| `manuel` | défaut `manuel` ; `hellofresh_menu_extract/script.js` le met à `hellofresh` |
+| `source` | — | `hellofresh` \| `cookbook` \| `manuel` | défaut `manuel` ; `hellofresh_menu_extract/script.js` le met à `hellofresh`, `telecharger_recettes.py` à `cookbook`. Informatif : la **provenance** affichée/filtrée se déduit du dossier |
+| `plateforme` | — | slug | recettes du carnet : plateforme d'origine (`facebook`, `marmiton`…) |
+| `maj_carnet` | — | date ISO (quotée) | recettes du carnet : `updatedAt` de l'entrée au moment du téléchargement ; sert à la re-synchronisation |
 | `id` | — | texte | défaut = nom du dossier |
 | `sous_titre` | — | texte | |
 | `portions` | — | nombre | base pour la mise à l'échelle des quantités |
@@ -282,4 +307,6 @@ Ces fichiers ne sont pas exécutés ; ce sont des captures servant de référenc
 - **`hellofresh_menu_extract/hellofresh_past_deliveries/past_deliveries_fetch_request.js`**, **`.../past_deliveries_response.json`** — Captures de l'endpoint `/gw/my-deliveries/past-deliveries` (historique de commandes + notes), rangées en sous-dossier de `hellofresh_menu_extract/` en attendant qu'un script distinct les consomme (pas encore écrit). Le token `authorization` dans le `.js` est redacté (`Bearer <redacted>`) — c'était un token expiré capturé par erreur ; à remplacer par un token frais (jetable, ne pas committer de vrai token) si ce fichier ressert de référence pour une requête.
 - **`outside_receipe_import/import_from_url_in_cookbook/import_request_from_url_request.js`** — Requête `fetch` (format DevTools « Copy as fetch ») vers `gw/cookbook/v2/external-recipes`, capturée depuis `hellofresh.fr/cookbook/import`. Sert de référence pour `importer_url()` dans `outside_receipe_import/import_recettes.py` (headers `authorization`, `x-requested-by: inspire`, `x-import-source: web_manual_url_entry`).
 - **`outside_receipe_import/import_from_url_in_cookbook/import_request_from_url_response.json`** — Exemple de réponse `201` de cet endpoint pour une recette Facebook : `id`, `url`, `title`, `ingredients[]` (`name`/`quantity`/`unit` en chaînes libres, pas structurées comme côté menu), `steps[]` (`index`/`instructions`), `source_platform`, etc. `importer_url()` n'y lit que `id` et `title`.
+- **`outside_receipe_import/get_all_receipe_summary/`** (`get_all_receipe_cookbook_request.js`, `get_all_receipe_summary_response.json`) — Liste du carnet `GET gw/cookbook/v1/external-recipes?limit=6` : `data[]` (`id`, `url`, `title` avec entités HTML, `headline`, `thumbnail_url` S3 présignée 15 min, `source_platform`, `has_recipe_extracted`, `created_at`/`updated_at`, `total_time`/`prep_time`) + `pagination { next_cursor, has_more, limit, total_count }`. Référence pour `Api.lister()` de `telecharger_recettes.py`.
+- **`outside_receipe_import/download_from_cookbook/`** (`download_receipe_from_cookbook_request.js`, `download_receipe_from_cookbook_answer.json`) — Détail `GET gw/cookbook/v2/recipes/<id>` : même forme que l'API recette du menu (`ingredients[]` sans `type`, `yields[]`, `steps[]` sans images, `tags[]` `{ name, displayLabel }`, `allergens[]` `{ name, tracesOf }`, `utensils[]`, `nutrition` vide) + `description`, `imagePath` (S3 présignée), `source { url, sourcePlatform }`, `updatedAt`. Référence pour la conversion de `telecharger_recettes.py`.
 - **`outside_receipe_import/www.hellofresh.fr.har`** — Capture HAR complète de la session DevTools sur la page d'import du carnet ; référence plus large que les deux fichiers ci-dessus si le format de l'API évolue.

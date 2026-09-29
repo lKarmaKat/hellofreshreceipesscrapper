@@ -25,7 +25,9 @@ Fonctionnement en file d'attente :
 
     Le dédoublonnage se fait sur l'URL, jamais sur l'id renvoyé par
     HelloFresh : l'API n'est pas idempotente (réimporter deux fois la même
-    URL crée deux recettes avec des id différents dans le carnet).
+    URL crée deux recettes avec des id différents dans le carnet). Les URLs
+    sont comparées normalisées (url_source.normaliser_url) : la même recette
+    partagée avec un autre `comment_id` / `mibextid` n'est pas réimportée.
 
 Concurrence : 3 imports en parallèle par lot (le serveur HelloFresh met environ
 20-30s par recette), départs espacés de 50ms pour ne pas envoyer les 3
@@ -49,6 +51,8 @@ from pathlib import Path
 
 import requests
 from dotenv import load_dotenv
+
+from url_source import normaliser_url
 
 RACINE = Path(__file__).resolve().parent
 FICHIER_A_IMPORTER = RACINE / "to_import.txt"
@@ -75,9 +79,10 @@ def extraire_urls(lignes: list[str]) -> list[str]:
 
 
 def charger_urls_importees() -> set[str]:
+    """URLs déjà importées, normalisées."""
     urls = set()
     for ligne in extraire_urls(lire_lignes(FICHIER_IMPORTEES)):
-        urls.add(ligne.split()[0])
+        urls.add(normaliser_url(ligne.split()[0]))
     return urls
 
 
@@ -87,8 +92,9 @@ def ajouter_importee(url: str, titre: str | None, date: str) -> None:
 
 
 def retirer_de_la_file(urls_a_retirer: set[str]) -> None:
+    """`urls_a_retirer` : URLs normalisées."""
     lignes = lire_lignes(FICHIER_A_IMPORTER)
-    restantes = [l for l in lignes if l.strip() not in urls_a_retirer]
+    restantes = [l for l in lignes if not l.strip() or l.strip().startswith("#") or normaliser_url(l) not in urls_a_retirer]
     contenu = "\n".join(restantes)
     FICHIER_A_IMPORTER.write_text(contenu + "\n" if contenu else "", encoding="utf-8")
 
@@ -166,10 +172,17 @@ def main() -> None:
         sys.exit(f"Aucune URL dans {FICHIER_A_IMPORTER}.")
 
     deja_importees = charger_urls_importees()
-    a_traiter = [u for u in urls_en_attente if u not in deja_importees]
+    a_traiter = []
+    vues: set[str] = set()
+    for u in urls_en_attente:
+        cle = normaliser_url(u)
+        if cle in deja_importees or cle in vues:
+            continue
+        vues.add(cle)
+        a_traiter.append(u)
     ignorees = len(urls_en_attente) - len(a_traiter)
     if ignorees:
-        _print(f"{ignorees} URL(s) déjà dans {FICHIER_IMPORTEES.name}, ignorée(s).")
+        _print(f"{ignorees} URL(s) déjà dans {FICHIER_IMPORTEES.name} ou en double dans la file, ignorée(s).")
     if not a_traiter:
         # Fichier d'attente pas encore nettoyé (run précédent interrompu, ou doublon ajouté à la main).
         retirer_de_la_file(deja_importees)
@@ -211,7 +224,7 @@ def main() -> None:
 
                     if resultat["ok"]:
                         succes += 1
-                        importees_ce_run.add(resultat["url"])
+                        importees_ce_run.add(normaliser_url(resultat["url"]))
                         ajouter_importee(resultat["url"], resultat["titre"], date)
                         _print(f"{prefixe} [OK] {resultat['titre']} (id={resultat['id']}, {resultat['duree_s']:.1f}s)")
                     else:

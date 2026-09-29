@@ -6,7 +6,7 @@
 
 // ==================== ÉTAT ====================
 let recettes = [];
-const filtresActifs = { tags: new Set(), cuisines: new Set() };
+const filtresActifs = { tags: new Set(), cuisines: new Set(), provenances: new Set() };
 let termeRecherche = '';
 let dureeMax = null;         // borne haute en minutes ; null = pas de filtre durée
 let dureeMaxPossible = 0;    // plafond du slider = durée la plus longue observée
@@ -27,6 +27,12 @@ function echapperHtml(valeur) {
 // pour l'affichage, mais on filtre toujours sur le slug brut.
 function humaniserCuisine(slug) {
   return slug.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
+}
+
+// Provenance (déduite du dossier par le serveur) : "hellofresh", "manuel", ou la
+// plateforme d'une recette du carnet ("facebook", "marmiton"...).
+function humaniserProvenance(p) {
+  return p === 'hellofresh' ? 'HelloFresh' : humaniserCuisine(p);
 }
 
 function metaCourte(r) {
@@ -52,8 +58,11 @@ function badgesHtml(r) {
   const tags = (r.tags || []).map(
     (t) => `<span class="badge badge-tag">${echapperHtml(t.nom)}</span>`
   );
-  const manuel = r.source === 'manuel' ? ['<span class="badge badge-manuel">manuel</span>'] : [];
-  return [...cuisines, ...tags, ...manuel].join('');
+  const provenance = r.provenance
+    ? [`<span class="badge badge-provenance badge-provenance--${echapperHtml(r.provenance)}">` +
+       `${echapperHtml(humaniserProvenance(r.provenance))}</span>`]
+    : [];
+  return [...provenance, ...cuisines, ...tags].join('');
 }
 
 // ==================== CHARGEMENT ====================
@@ -92,7 +101,10 @@ function construireFiltres() {
   const parFr = (a, b) => a.localeCompare(b, 'fr');
   const tags = [...new Set(recettes.flatMap((r) => (r.tags || []).map((t) => t.nom)))].sort(parFr);
   const cuisines = [...new Set(recettes.flatMap((r) => r.cuisine || []))].sort(parFr);
+  const provenances = [...new Set(recettes.map((r) => r.provenance).filter(Boolean))].sort(parFr);
 
+  remplirGroupeFiltre('filtres-provenances', 'provenances',
+    provenances.map((v) => ({ valeur: v, label: humaniserProvenance(v) })));
   remplirGroupeFiltre('filtres-tags', 'tags', tags.map((v) => ({ valeur: v, label: v })));
   remplirGroupeFiltre('filtres-cuisines', 'cuisines',
     cuisines.map((v) => ({ valeur: v, label: humaniserCuisine(v) })));
@@ -226,6 +238,7 @@ function remplirGroupeFiltre(idConteneur, typeFiltre, options) {
 function reinitialiserFiltres() {
   filtresActifs.tags.clear();
   filtresActifs.cuisines.clear();
+  filtresActifs.provenances.clear();
   termeRecherche = '';
   document.getElementById('recherche').value = '';
   document.querySelectorAll('.option-filtre input').forEach((cb) => (cb.checked = false));
@@ -260,6 +273,7 @@ function correspondRecherche(r) {
     ...(r.ingredients || []).map((i) => i.nom),
     ...(r.tags || []).map((t) => t.nom),
     ...(r.cuisine || []).map(humaniserCuisine),
+    r.provenance && humaniserProvenance(r.provenance),
   ].filter(Boolean).map((c) => c.toLowerCase());
   return termes.every((terme) => champs.some((c) => c.includes(terme)));
 }
@@ -267,15 +281,18 @@ function correspondRecherche(r) {
 function appliquerFiltres() {
   const tagsChoisis = [...filtresActifs.tags];
   const cuisinesChoisies = filtresActifs.cuisines;
+  const provenancesChoisies = filtresActifs.provenances;
 
   const filtrees = recettes.filter((r) => {
     const tagsRecette = (r.tags || []).map((t) => t.nom);
     const okTags = tagsChoisis.every((t) => tagsRecette.includes(t));  // ET entre tags
     const okCuisine = cuisinesChoisies.size === 0
       || (r.cuisine || []).some((c) => cuisinesChoisies.has(c));       // OU entre cuisines
+    const okProvenance = provenancesChoisies.size === 0
+      || provenancesChoisies.has(r.provenance);                        // OU entre provenances
     const okDuree = dureeMax === null
       || (typeof r.temps_total_min === 'number' && r.temps_total_min <= dureeMax);
-    return okTags && okCuisine && okDuree && correspondRecherche(r);
+    return okTags && okCuisine && okProvenance && okDuree && correspondRecherche(r);
   });
 
   if (saisonMois === null) {

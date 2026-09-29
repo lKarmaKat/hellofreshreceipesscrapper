@@ -2,7 +2,12 @@
 Serveur local de la collection de recettes.
 
 Rôle :
-  - découvre les dossiers  recettes/<slug>/recette.md
+  - découvre les  recette.md  à toute profondeur sous recettes/ :
+        recettes/hellofresh/<slug>/            recettes HelloFresh
+        recettes/cookbook/<plateforme>/<slug>/ carnet HelloFresh (Facebook, Marmiton...)
+        recettes/manuel/<slug>/                recettes saisies à la main
+    le slug (nom du dossier feuille) identifie la recette dans l'API ; la
+    provenance se déduit du chemin
   - parse le frontmatter YAML avec python-frontmatter (PyYAML)
   - normalise (cuisine "a, b" -> ["a", "b"], champs absents -> valeurs sûres)
   - calcule la saisonnalité des légumes (saison.py + saison/legumes.json)
@@ -79,17 +84,20 @@ def _liste_slugs(valeur) -> list[str]:
     return [str(x).strip() for x in valeur if str(x).strip()]
 
 
-def _resoudre_image(slug: str, chemin_relatif) -> str | None:
-    """Chemin relatif du frontmatter -> URL absolue, ou None si le fichier manque."""
+def _resoudre_image(chemin: str, chemin_relatif) -> str | None:
+    """
+    Chemin relatif du frontmatter -> URL absolue, ou None si le fichier manque.
+    `chemin` = dossier de la recette relatif à RECETTES_DIR (`hellofresh/<slug>`).
+    """
     if not chemin_relatif:
         return None
     rel = str(chemin_relatif).lstrip("/")
-    if not (RECETTES_DIR / slug / rel).is_file():
+    if not (RECETTES_DIR / chemin / rel).is_file():
         return None
-    return f"/recettes/{slug}/{rel}"
+    return f"/recettes/{chemin}/{rel}"
 
 
-def _liste_ingredients(valeur, slug: str) -> list[dict]:
+def _liste_ingredients(valeur, chemin: str) -> list[dict]:
     """
     Comme _liste_objets, mais la clé `image` de chaque ingrédient (chemin relatif
     `images/ingredient-*.png` écrit par le scraper) est résolue en URL absolue,
@@ -99,19 +107,35 @@ def _liste_ingredients(valeur, slug: str) -> list[dict]:
     ingredients = _liste_objets(valeur)
     for ing in ingredients:
         if "image" in ing:
-            ing["image"] = _resoudre_image(slug, ing.get("image"))
+            ing["image"] = _resoudre_image(chemin, ing.get("image"))
     return ingredients
 
 
 _RE_IMG_CORPS = re.compile(r"!\[([^\]]*)\]\(\s*(?:\./)?images/")
 
 
-def _absolutiser_images_corps(corps: str, slug: str) -> str:
-    """`![x](images/step-1.jpg)` -> `![x](/recettes/<slug>/images/step-1.jpg)`."""
-    return _RE_IMG_CORPS.sub(rf"![\1](/recettes/{slug}/images/", corps or "")
+def _absolutiser_images_corps(corps: str, chemin: str) -> str:
+    """`![x](images/step-1.jpg)` -> `![x](/recettes/<chemin>/images/step-1.jpg)`."""
+    return _RE_IMG_CORPS.sub(lambda m: f"![{m[1]}](/recettes/{chemin}/images/", corps or "")
 
 
-def normaliser(slug: str, post: "frontmatter.Post") -> tuple[dict, str | None]:
+def _provenance(chemin: str, meta: dict) -> str:
+    """
+    Déduite du chemin (le dossier fait foi) :
+      hellofresh/<slug>             -> hellofresh
+      cookbook/<plateforme>/<slug>  -> <plateforme>   (facebook, marmiton...)
+      manuel/<slug>, <autre>/<slug> -> manuel, <autre>
+      <slug> (à la racine)          -> plateforme / source du frontmatter, sinon manuel
+    """
+    parents = chemin.split("/")[:-1]
+    if parents and parents[0] == "cookbook":
+        return parents[1] if len(parents) > 1 else str(meta.get("plateforme") or "cookbook")
+    if parents:
+        return parents[0]
+    return str(meta.get("plateforme") or meta.get("source") or "manuel")
+
+
+def normaliser(slug: str, chemin: str, post: "frontmatter.Post") -> tuple[dict, str | None]:
     """(frontmatter + contenu) -> dict prêt pour l'API. Retourne (recette, avertissement)."""
     meta = post.metadata if isinstance(post.metadata, dict) else {}
     avertissement = None
@@ -121,12 +145,15 @@ def normaliser(slug: str, post: "frontmatter.Post") -> tuple[dict, str | None]:
         titre = _humaniser_slug(slug)
         avertissement = "titre manquant dans le frontmatter"
 
-    ingredients = _liste_ingredients(meta.get("ingredients"), slug)
+    ingredients = _liste_ingredients(meta.get("ingredients"), chemin)
 
     recette = {
         "slug": slug,
         "id": meta.get("id") or slug,
         "source": meta.get("source") or "manuel",
+        "provenance": _provenance(chemin, meta),
+        "plateforme": meta.get("plateforme"),
+        "chemin": chemin,
         "titre": titre,
         "sous_titre": meta.get("sous_titre"),
         "temps_total_min": meta.get("temps_total_min"),
@@ -142,7 +169,7 @@ def normaliser(slug: str, post: "frontmatter.Post") -> tuple[dict, str | None]:
         "allergenes": _liste_slugs(meta.get("allergenes")),
         "ingredients": ingredients,
         "saison": saison.analyser(ingredients),
-        "image_principale": _resoudre_image(slug, meta.get("image_principale")),
+        "image_principale": _resoudre_image(chemin, meta.get("image_principale")),
         "url": meta.get("url"),
     }
     return recette, avertissement
@@ -156,37 +183,46 @@ def _lire_post(fichier: Path) -> "frontmatter.Post":
     return frontmatter.load(str(fichier), encoding="utf-8")
 
 
-def _dossier_recette(slug: str) -> Path | None:
-    """Dossier d'une recette si `slug` désigne bien un enfant direct de RECETTES_DIR."""
-    dossier = (RECETTES_DIR / slug).resolve()
-    if dossier.parent != RECETTES_DIR or not dossier.is_dir():
-        return None
-    return dossier
+def _scanner() -> tuple[dict[str, str], list[dict]]:
+    """
+    Tous les dossiers de recettes, à toute profondeur : {slug: chemin relatif}.
+    Slug = nom du dossier feuille (unique en pratique : préfixé par l'id pour
+    HelloFresh et le carnet). Deux dossiers de même nom -> le second en erreur.
+    Dossiers cachés ignorés (`.tmp-*` du téléchargeur du carnet en cours d'écriture).
+    """
+    chemins: dict[str, str] = {}
+    erreurs: list[dict] = []
+    if not RECETTES_DIR.is_dir():
+        return chemins, erreurs
+    for fichier in sorted(RECETTES_DIR.rglob(NOM_FICHIER_RECETTE)):
+        rel = fichier.parent.relative_to(RECETTES_DIR)
+        if not rel.parts or any(p.startswith(".") for p in rel.parts):
+            continue
+        slug, chemin = rel.name, rel.as_posix()
+        if slug in chemins:
+            erreurs.append({"slug": slug, "message": f"nom de dossier en double : {chemins[slug]} et {chemin} (ignoré)"})
+            continue
+        chemins[slug] = chemin
+    return chemins, erreurs
 
 
 def charger_recettes() -> tuple[list[dict], list[dict]]:
     """Re-scanne RECETTES_DIR à chaque appel. Retourne (recettes, erreurs)."""
     recettes: list[dict] = []
-    erreurs: list[dict] = []
 
     if not RECETTES_DIR.is_dir():
         return recettes, [{"slug": None, "message": f"dossier introuvable : {RECETTES_DIR}"}]
 
-    for dossier in sorted(RECETTES_DIR.iterdir()):
-        if not dossier.is_dir():
-            continue
-        fichier = dossier / NOM_FICHIER_RECETTE
-        if not fichier.is_file():
-            continue
-
-        slug = dossier.name
+    chemins, erreurs = _scanner()
+    for slug, chemin in chemins.items():
+        fichier = RECETTES_DIR / chemin / NOM_FICHIER_RECETTE
         try:
             post = _lire_post(fichier)
         except Exception as e:  # un .md cassé ne doit pas casser toute la liste
             erreurs.append({"slug": slug, "message": str(e).strip()})
             continue
 
-        recette, avertissement = normaliser(slug, post)
+        recette, avertissement = normaliser(slug, chemin, post)
         recette["_corps"] = post.content
         recettes.append(recette)
         if avertissement:
@@ -213,18 +249,18 @@ def api_liste():
 
 @app.get("/api/recettes/<slug>")
 def api_detail(slug: str):
-    dossier = _dossier_recette(slug)
-    fichier = dossier / NOM_FICHIER_RECETTE if dossier else None
-    if not fichier or not fichier.is_file():
+    chemin = _scanner()[0].get(slug)
+    if not chemin:
         return jsonify({"erreur": "recette introuvable", "slug": slug}), 404
+    fichier = RECETTES_DIR / chemin / NOM_FICHIER_RECETTE
 
     try:
         post = _lire_post(fichier)
     except Exception as e:
         return jsonify({"erreur": "recette illisible", "slug": slug, "message": str(e).strip()}), 422
 
-    recette, _ = normaliser(slug, post)
-    recette["corps"] = _absolutiser_images_corps(post.content, slug)
+    recette, _ = normaliser(slug, chemin, post)
+    recette["corps"] = _absolutiser_images_corps(post.content, chemin)
     reponse = jsonify(recette)
     reponse.headers["Cache-Control"] = "no-store"
     return reponse
