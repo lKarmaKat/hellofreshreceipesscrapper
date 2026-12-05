@@ -314,18 +314,20 @@ header h1 { margin: 0; font-size: 1.4rem; white-space: nowrap; }
 
 #modale-contenu .liste-courses { list-style: none; padding: 0; margin: 0; }
 #modale-contenu .liste-courses li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
   padding: 8px 0;
   border-bottom: 1px solid var(--border);
 }
 #modale-contenu .liste-courses li:last-child { border-bottom: none; }
+#modale-contenu .course-ligne-haut {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
 #modale-contenu .course-nom { font-weight: 500; }
 #modale-contenu .course-montants { text-align: right; color: var(--text-muted); }
 #modale-contenu .course-montant { display: block; }
-#modale-contenu .course-montant small { color: var(--text-muted); }
+#modale-contenu .course-detail { font-size: 0.82rem; color: var(--text-muted); margin-top: 2px; }
 
 #overlay {
   display: none;

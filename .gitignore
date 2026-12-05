@@ -15,3 +15,6 @@ __pycache__/
 /outside_receipe_import/.env
 /outside_receipe_import/to_import.txt
 /outside_receipe_import/imported.txt
+/outside_receipe_import/rejected.txt
+/outside_receipe_import/recipe_rejected.txt
+/outside_receipe_import/extraction_failed.txt

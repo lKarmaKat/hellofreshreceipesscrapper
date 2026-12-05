@@ -484,7 +484,7 @@ function texteListeCourses(lignes) {
     const montant = l.montants.map((m) => (
       m.parts.length > 1
         ? `${m.texte} (${m.parts.map((p) => `${formaterNombre(p.nombre)} ${p.titre}`).join(', ')})`
-        : m.texte
+        : `${m.texte} (${m.parts[0].titre})`
     )).join(' + ');
     return `${l.nom} : ${montant}`;
   }).join('\n');
@@ -535,18 +535,25 @@ async function copierListeCourses(texte) {
   if (bouton) setTimeout(() => { bouton.textContent = '📋 Copier'; }, 1500);
 }
 
+// Le détail recette (sous le nom) s'affiche toujours, même avec un seul
+// contributeur : juste son titre (la quantité, déjà affichée à droite, serait
+// redondante) ; avec plusieurs, "quantité titre, quantité titre" comme avant.
 function rendreListeCoursesParIngredient(lignes) {
-  return '<ul class="liste-courses">' + lignes.map((l) => `
+  return '<ul class="liste-courses">' + lignes.map((l) => {
+    const detail = l.montants.map((m) => (
+      m.parts.length > 1
+        ? m.parts.map((p) => `${formaterNombre(p.nombre)} ${p.titre}`).join(', ')
+        : m.parts[0].titre
+    )).join(' + ');
+    return `
         <li>
-          <span class="course-nom">${echapperHtml(l.nom)}</span>
-          <span class="course-montants">${l.montants.map((m) => `
-            <span class="course-montant">${echapperHtml(m.texte)}${
-              m.parts.length > 1
-                ? ` <small>(${m.parts.map((p) => `${echapperHtml(formaterNombre(p.nombre))} ${echapperHtml(p.titre)}`).join(', ')})</small>`
-                : ''
-            }</span>`).join('')}
-          </span>
-        </li>`).join('') + '</ul>';
+          <div class="course-ligne-haut">
+            <span class="course-nom">${echapperHtml(l.nom)}</span>
+            <span class="course-montants">${l.montants.map((m) => `<span class="course-montant">${echapperHtml(m.texte)}</span>`).join('')}</span>
+          </div>
+          <div class="course-detail">${echapperHtml(detail)}</div>
+        </li>`;
+  }).join('') + '</ul>';
 }
 
 function rendreListeCoursesParRecette(groupes) {
@@ -554,10 +561,12 @@ function rendreListeCoursesParRecette(groupes) {
     g.lignes.length
       ? '<ul class="liste-courses">' + g.lignes.map((l) => `
         <li>
-          <span class="course-nom">${echapperHtml(l.nom)}</span>
-          <span class="course-montants">${
-            l.montant ? `<span class="course-montant">${echapperHtml(l.montant)}</span>` : ''
-          }</span>
+          <div class="course-ligne-haut">
+            <span class="course-nom">${echapperHtml(l.nom)}</span>
+            <span class="course-montants">${
+              l.montant ? `<span class="course-montant">${echapperHtml(l.montant)}</span>` : ''
+            }</span>
+          </div>
         </li>`).join('') + '</ul>'
       : '<p class="modale-chargement">Aucun ingrédient.</p>'
   )).join('');

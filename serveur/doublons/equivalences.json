@@ -1,0 +1,27 @@
+{
+  "_doc": "Table de doublons.py. 'equivalences' : slug type HelloFresh -> slug de reference (deux ingredients qui comptent pour un seul : poulet Label Rouge = poulet, pates completes = pates, type de salade...). 'placard' : regex des slugs ignores (sel, huile, beurre...). 'proteine' : regex des slugs de viande/poisson/proteine (une difference la-dessus classe la paire en niveau 4, a part). 'mots_vides' : mots du titre ignores a la comparaison. A completer au fil des doublons que le viewer laisse passer.",
+  "equivalences": {
+    "red-label-chicken-breast": "chicken-fillet",
+    "chicken-breast-diced": "chicken-fillet",
+    "red-label-chicken-leg": "chicken-leg",
+    "wholewheat-spaghetti": "spaghetti",
+    "wholewheat-noodles": "mie-noodles",
+    "wholewheat-couscous": "couscous",
+    "wholewheat-fusilli": "fusilli",
+    "wholemeal-tortilla": "flour-tortillas",
+    "whole-wheat-tortillas": "mini-tortillas",
+    "wholemeal-bread-roll": "white-bun",
+    "brown-rice-precooked": "white-rice-precooked",
+    "baby-gem-lettuce": "salad",
+    "butterhead-lettuce": "salad",
+    "chopped-tomatoes": "tomato-passata",
+    "grated-aged-gouda-cheese": "grated-gouda-cheese",
+    "forest-mushroom-pesto": "mushroom-pesto",
+    "farmhouse-mincemeat": "pork-mince",
+    "harissa-paste": "harissa",
+    "oyster-sauce": "umami-sauce-2"
+  },
+  "placard": "^(poivre-et-sel|eau|huile-dolive|huile-de-tournesol|beurre-(cc|cs|g)$|sucre-|farine-)",
+  "proteine": "^(?!bouillon).*(chicken|turkey|beef|steak|pork|veal|duck|guinea|salmon|saithe|cod|barramundi|trout|haddock|pangasius|fish|tuna|shrimp|sardine|tofu|vegan|spiced-balls|vegetarian|falafel|paneer|sausage|merguez|chipolata|boudin|paupiette)",
+  "mots_vides": ["de", "du", "des", "d", "la", "le", "les", "l", "au", "aux", "a", "et", "en", "avec", "sa", "son", "ses", "facon", "label", "rouge", "style", "complet", "complets", "complete", "completes"]
+}
